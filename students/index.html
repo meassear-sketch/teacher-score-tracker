@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Manager · កម្មវិធីគ្រប់គ្រងសិស្ស</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--text:#1f2233;--muted:#6b7089;--border:#e2e4ee;--primary:#4f46e5;--primary-2:#7c3aed;--ok:#059669;--warn:#d97706;--red:#dc2626;--row:#fafbfd;--shadow:0 8px 24px rgba(20,22,50,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2b2d;--card:#3a3b3c;--text:#f1f2f5;--muted:#a3a7b5;--border:#4b4d50;--row:#414244;--shadow:0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#2a2b2d;--card:#3a3b3c;--text:#f1f2f5;--muted:#a3a7b5;--border:#4b4d50;--row:#414244;--shadow:0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;font-size:15px}
+body.km{font-family:"Khmer OS","Noto Sans Khmer",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header img{width:56px;height:56px;object-fit:contain}
+header h1{font-size:19px;margin:0;font-weight:800}
+header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--primary);color:#fff}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,var(--primary),var(--primary-2));color:#fff;border-color:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input[type=text],input[type=date],input[type=password],input[type=number]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--row);color:var(--text)}
+input[type=search]{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--row);color:var(--text);min-width:220px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--row);border:1px solid var(--border)}
+.pill.ok{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
+.pill.no{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.tbl{overflow:auto;max-height:70vh;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;vertical-align:middle}
+th{position:sticky;top:0;background:var(--row);z-index:1;font-weight:700;color:var(--muted)}
+tr:hover td{background:var(--row)}
+td.name{white-space:normal;min-width:180px}
+td input[type=text]{width:180px;padding:5px 8px}
+td input[type=date]{padding:4px 6px}
+.save{font-size:12px;color:var(--muted);min-width:64px}
+.save.ok{color:var(--ok)}
+.save.err{color:var(--red)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+dialog{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:0;width:min(460px,94vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(15,16,30,.55)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:17px}
+.dlg .row{display:grid;gap:6px}
+.dlg label{font-size:13px;color:var(--muted)}
+.dlg .err{color:var(--red);font-size:13px;min-height:18px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end}
+.adm-only{display:none}
+body.admin .adm-only{display:revert}
+body.admin th.adm-only,body.admin td.adm-only{display:table-cell}
+body.admin .btn.adm-only{display:inline-block}
+body:not(.admin) .adm-only{display:none !important}
+@media (max-width:640px){.wrap{padding:12px}header img{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../logo.png" alt="">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="sub"></p>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="Language / ភាសា">
+      <button type="button" data-lang="km">ខ្មែរ</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+    <button class="btn" type="button" id="loginBtn" data-i18n="login"></button>
+    <button class="btn" type="button" id="logoutBtn" data-i18n="logout" hidden></button>
+  </header>
+
+  <div class="panel">
+    <div class="toolbar">
+      <select id="yearSel" aria-label="Academic year"></select>
+      <input type="search" id="q" data-i18n-ph="search" placeholder="">
+      <select id="gradeSel" aria-label="Grade"></select>
+      <select id="cardSel" class="adm-only" aria-label="Card"></select>
+      <div class="spacer"></div>
+      <button class="btn adm-only" type="button" id="impBtn" data-i18n="import"></button>
+      <button class="btn adm-only" type="button" id="expBtn" data-i18n="export"></button>
+    </div>
+    <div class="stats">
+      <span class="pill" id="stTotal"></span>
+      <span class="pill ok adm-only" id="stHas"></span>
+      <span class="pill no adm-only" id="stNo"></span>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-i18n="cId"></th>
+            <th data-i18n="cNameEn"></th>
+            <th data-i18n="cNameKm"></th>
+            <th data-i18n="cSex"></th>
+            <th data-i18n="cGroup"></th>
+            <th data-i18n="cGrade"></th>
+            <th data-i18n="cDob"></th>
+            <th data-i18n="cOldNew"></th>
+            <th data-i18n="cAcad"></th>
+            <th class="adm-only" data-i18n="cHasCard"></th>
+            <th class="adm-only" data-i18n="cPrinted"></th>
+            <th class="adm-only" data-i18n="cReceived"></th>
+            <th class="adm-only" data-i18n="cNote"></th>
+            <th class="adm-only" data-i18n="cSave"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog id="loginDlg">
+  <form method="dialog" class="dlg" id="loginForm">
+    <h3 data-i18n="loginTitle"></h3>
+    <div class="row">
+      <label for="pw" data-i18n="password"></label>
+      <input type="password" id="pw" autocomplete="current-password" required>
+    </div>
+    <div class="err" id="loginErr"></div>
+    <div class="acts">
+      <button class="btn" type="button" id="loginCancel" data-i18n="cancel"></button>
+      <button class="btn primary" type="submit" data-i18n="signIn"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="impDlg">
+  <div class="dlg">
+    <h3 data-i18n="importTitle"></h3>
+    <div class="row">
+      <label for="impYear" data-i18n="year"></label>
+      <input type="text" id="impYear" placeholder="2026-2027">
+    </div>
+    <div class="row">
+      <label for="impFile" data-i18n="file"></label>
+      <input type="file" id="impFile" accept=".xlsx,.xls">
+    </div>
+    <div class="err" id="impMsg"></div>
+    <div class="acts">
+      <button class="btn" type="button" id="impCancel" data-i18n="cancel"></button>
+      <button class="btn primary" type="button" id="impGo" disabled data-i18n="importGo"></button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="../config.js"></script>
+<script>
+(() => {
+'use strict';
+const cfg = window.APP_CONFIG;
+const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
+const ADMIN_EMAIL = 'admin@wis.local';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STR = {
+  km: {title:'កម្មវិធីគ្រប់គ្រងសិស្សតាមឆ្នាំ', sub:'បញ្ជីសិស្ស និងការតាមដានកាតសិស្ស', login:'ចូល Admin', logout:'ចេញ', search:'ស្វែងរកឈ្មោះ ឬលេខសិស្ស',
+    all:'ទាំងអស់', hasCard:'មានកាត', noCard:'មិនទាន់មានកាត', allGrades:'ថ្នាក់ទាំងអស់', import:'នាំចូល Excel', export:'នាំចេញ Excel',
+    total:'សិស្សសរុប', stHas:'មានកាត', stNo:'មិនទាន់មានកាត', cId:'លេខសិស្ស', cNameEn:'ឈ្មោះ (EN)', cNameKm:'ឈ្មោះ (KM)', cSex:'ភេទ', cGroup:'ក្រុម',
+    cGrade:'ថ្នាក់', cDob:'ថ្ងៃកំណើត', cOldNew:'ចាស់/ថ្មី', cAcad:'ការសិក្សា', cHasCard:'មានកាត', cPrinted:'ថ្ងៃបោះពុម្ព', cReceived:'ថ្ងៃទទួល',
+    cNote:'កំណត់សម្គាល់', cSave:'ស្ថានភាព', saving:'កំពុងរក្សា…', saved:'បានរក្សា ✓', failed:'បរាជ័យ', noData:'មិនទាន់មានទិន្នន័យ — admin សូមនាំចូល Excel',
+    noMatch:'រកមិនឃើញ', loginTitle:'ចូល Admin', password:'លេខសម្ងាត់', signIn:'ចូល', cancel:'បោះបង់', wrongPw:'លេខសម្ងាត់មិនត្រឹមត្រូវ',
+    importTitle:'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', year:'ឆ្នាំសិក្សា (ឧ. 2026-2027)', file:'ឯកសារ Excel', importGo:'នាំចូល', parsing:'កំពុងអាន…',
+    previewN:'រកឃើញសិស្ស {n} នាក់', replaceWarn:'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។',
+    badFile:'ឯកសារមិនមានជួរ Student ID ឬឈ្មោះ', dupId:'លេខសិស្សស្ទួន: {id}', importing:'កំពុងនាំចូល {n}…', importDone:'បាននាំចូលសិស្ស {n} នាក់',
+    needYear:'សូមបញ្ចូលឆ្នាំសិក្សា'},
+  en: {title:'Student Manager', sub:'Student list and ID card tracking', login:'Admin sign in', logout:'Sign out', search:'Search name or student ID',
+    all:'All', hasCard:'Has card', noCard:'No card yet', allGrades:'All grades', import:'Import Excel', export:'Export Excel',
+    total:'Total students', stHas:'Has card', stNo:'No card yet', cId:'Student ID', cNameEn:'Name (EN)', cNameKm:'Name (KM)', cSex:'Sex', cGroup:'Group',
+    cGrade:'Grade', cDob:'Date of birth', cOldNew:'Old/New', cAcad:'Academics', cHasCard:'Has card', cPrinted:'Printed on', cReceived:'Received on',
+    cNote:'Note', cSave:'Status', saving:'Saving…', saved:'Saved ✓', failed:'Failed', noData:'No data yet — admin, please import the Excel file',
+    noMatch:'No match', loginTitle:'Admin sign in', password:'Password', signIn:'Sign in', cancel:'Cancel', wrongPw:'Wrong password',
+    importTitle:'Import the student list for a school year', year:'School year (e.g. 2026-2027)', file:'Excel file', importGo:'Import', parsing:'Reading…',
+    previewN:'Found {n} students', replaceWarn:'This year already has a list. Importing replaces that list (the card records are kept).',
+    badFile:'The file has no Student ID or name column', dupId:'Duplicate student ID: {id}', importing:'Importing {n}…', importDone:'Imported {n} students',
+    needYear:'Please enter the school year'}
+};
+let lang = (() => { try { return localStorage.getItem('sm_lang') || 'km'; } catch (e) { return 'km'; } })();
+const t = (k, vars) => { let s = (STR[lang] && STR[lang][k]) || STR.en[k] || k; if (vars) for (const x in vars) s = s.split('{' + x + '}').join(vars[x]); return s; };
+
+const state = { isAdmin: false, year: '', students: [], cards: new Map(), years: [], filter: { q: '', grade: '', card: 'all' } };
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.body.classList.toggle('km', lang === 'km');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  document.title = 'Student Manager · ' + t('title');
+  $('loginBtn').hidden = state.isAdmin;
+  $('logoutBtn').hidden = !state.isAdmin;
+  setCardOptions();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem('sm_lang', lang); } catch (e) {}
+  applyI18n(); render();
+}));
+
+// PostgREST returns at most 1000 rows per request, so read in pages.
+async function fetchAll(build) {
+  let out = [], from = 0;
+  for (;;) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data);
+    if (data.length < 1000) break;
+    from += 1000;
+  }
+  return out;
+}
+const byGradeName = (a, b) => String(a.grade || '').localeCompare(String(b.grade || ''), undefined, { numeric: true })
+  || String(a.name_en || '').localeCompare(String(b.name_en || ''));
+
+async function loadYears() {
+  const rows = await fetchAll(() => sb.from('students_yearly').select('academic_year').order('academic_year'));
+  state.years = [...new Set(rows.map(r => r.academic_year))].sort().reverse();
+  const sel = $('yearSel');
+  sel.innerHTML = state.years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
+  if (!state.years.includes(state.year)) state.year = state.years[0] || '';
+  sel.value = state.year;
+}
+
+async function loadYear() {
+  state.students = [];
+  state.cards = new Map();
+  if (state.year) {
+    state.students = (await fetchAll(() => sb.from('students_yearly').select('*').eq('academic_year', state.year).order('student_id'))).sort(byGradeName);
+    if (state.isAdmin) {
+      const cards = await fetchAll(() => sb.from('id_cards').select('*').eq('academic_year', state.year).order('student_id'));
+      cards.forEach(c => state.cards.set(c.student_id, c));
+    }
+  }
+  const grades = [...new Set(state.students.map(s => s.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const g = $('gradeSel'), keep = state.filter.grade;
+  g.innerHTML = `<option value="">${t('allGrades')}</option>` + grades.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  g.value = grades.includes(keep) ? keep : '';
+  state.filter.grade = g.value;
+  render();
+}
+
+function setCardOptions() {
+  const c = $('cardSel');
+  c.innerHTML = `<option value="all">${t('all')}</option><option value="has">${t('hasCard')}</option><option value="no">${t('noCard')}</option>`;
+  c.value = state.filter.card;
+}
+
+function filtered() {
+  const q = state.filter.q.trim().toLowerCase();
+  return state.students.filter(s => {
+    if (state.filter.grade && s.grade !== state.filter.grade) return false;
+    if (q && ![s.student_id, s.name_en, s.name_km].some(v => String(v || '').toLowerCase().includes(q))) return false;
+    if (state.isAdmin && state.filter.card !== 'all') {
+      const has = !!(state.cards.get(s.student_id) || {}).has_card;
+      if (state.filter.card === 'has' && !has) return false;
+      if (state.filter.card === 'no' && has) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  document.body.classList.toggle('admin', state.isAdmin);
+  const list = filtered();
+  const total = state.students.length;
+  const has = state.students.filter(s => (state.cards.get(s.student_id) || {}).has_card).length;
+  $('stTotal').textContent = `${t('total')}: ${total}`;
+  $('stHas').textContent = `${t('stHas')}: ${has}`;
+  $('stNo').textContent = `${t('stNo')}: ${total - has}`;
+  if (!state.year) { $('rows').innerHTML = `<tr><td colspan="15" class="empty">${t('noData')}</td></tr>`; return; }
+  if (!list.length) { $('rows').innerHTML = `<tr><td colspan="15" class="empty">${t('noMatch')}</td></tr>`; return; }
+  const dob = d => d ? String(d).slice(0, 10) : '';
+  $('rows').innerHTML = list.map((s, i) => {
+    const c = state.cards.get(s.student_id) || {};
+    const admin = state.isAdmin ? `
+      <td class="adm-only"><input type="checkbox" data-k="has" ${c.has_card ? 'checked' : ''}></td>
+      <td class="adm-only"><input type="date" data-k="printed" value="${esc(c.printed_on || '')}"></td>
+      <td class="adm-only"><input type="date" data-k="received" value="${esc(c.received_on || '')}"></td>
+      <td class="adm-only"><input type="text" data-k="note" value="${esc(c.note || '')}"></td>
+      <td class="adm-only save" data-save></td>` : '';
+    return `<tr data-sid="${esc(s.student_id)}">
+      <td>${i + 1}</td><td>${esc(s.student_id)}</td><td class="name">${esc(s.name_en)}</td><td class="name">${esc(s.name_km)}</td>
+      <td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td><td>${esc(dob(s.dob))}</td>
+      <td>${esc(s.old_new)}</td><td>${esc(s.academics)}</td>${admin}</tr>`;
+  }).join('');
+}
+
+// Saves one student's card record (admin only; RLS also blocks anyone else).
+async function saveCard(tr) {
+  const sid = tr.dataset.sid;
+  const get = k => tr.querySelector(`[data-k="${k}"]`);
+  const row = {
+    academic_year: state.year, student_id: sid,
+    has_card: get('has').checked,
+    printed_on: get('printed').value || null,
+    received_on: get('received').value || null,
+    note: get('note').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  const st = tr.querySelector('[data-save]');
+  st.className = 'adm-only save'; st.textContent = t('saving');
+  const { error } = await sb.from('id_cards').upsert(row, { onConflict: 'academic_year,student_id' });
+  if (error) { st.className = 'adm-only save err'; st.textContent = t('failed'); return; }
+  state.cards.set(sid, row);
+  st.className = 'adm-only save ok'; st.textContent = t('saved');
+  const has = state.students.filter(s => (state.cards.get(s.student_id) || {}).has_card).length;
+  $('stHas').textContent = `${t('stHas')}: ${has}`;
+  $('stNo').textContent = `${t('stNo')}: ${state.students.length - has}`;
+  if (state.filter.card !== 'all') render();
+}
+$('rows').addEventListener('change', e => {
+  const tr = e.target.closest('tr[data-sid]');
+  if (tr && state.isAdmin && e.target.dataset.k) saveCard(tr);
+});
+
+$('q').addEventListener('input', e => { state.filter.q = e.target.value; render(); });
+$('gradeSel').addEventListener('change', e => { state.filter.grade = e.target.value; render(); });
+$('cardSel').addEventListener('change', e => { state.filter.card = e.target.value; render(); });
+$('yearSel').addEventListener('change', async e => { state.year = e.target.value; await loadYear(); });
+
+// ----- Admin sign-in (Supabase Auth) -----
+$('loginBtn').addEventListener('click', () => { $('pw').value = ''; $('loginErr').textContent = ''; $('loginDlg').showModal(); $('pw').focus(); });
+$('loginCancel').addEventListener('click', () => $('loginDlg').close());
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: ADMIN_EMAIL, password: $('pw').value });
+  if (error) { $('loginErr').textContent = t('wrongPw'); return; }
+  $('loginDlg').close();
+  await setAdmin(true);
+});
+$('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); await setAdmin(false); });
+
+async function setAdmin(on) {
+  state.isAdmin = on;
+  if (!on) state.cards = new Map();
+  applyI18n();
+  await loadYear();
+}
+
+// ----- Excel import (admin): replaces one academic year's student list -----
+let pending = null;
+const hdrKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const COLS = { n: 'no_in_list', no: 'no_in_list', nameinenglish: 'name_en', nameinkhmer: 'name_km', studentid: 'student_id', sex: 'sex',
+  stugroup: 'stu_group', grade: 'grade', dateofbirth: 'dob', oldnew: 'old_new', academics: 'academics' };
+function toIsoDate(v) {
+  if (v === '' || v == null) return null;
+  if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); if (!d) return null; return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`; }
+  if (v instanceof Date) return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return null;
+}
+function parseStudents(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+  const hi = rows.findIndex(r => r.some(c => hdrKey(c) === 'studentid'));
+  if (hi < 0) return null;
+  const map = {};
+  rows[hi].forEach((c, idx) => { const k = COLS[hdrKey(c)]; if (k) map[k] = idx; });
+  if (map.student_id == null) return null;
+  const out = [], seen = new Set();
+  for (const r of rows.slice(hi + 1)) {
+    const sid = String(r[map.student_id] ?? '').trim();
+    const nameEn = map.name_en != null ? String(r[map.name_en] ?? '').trim() : '';
+    const nameKm = map.name_km != null ? String(r[map.name_km] ?? '').trim() : '';
+    if (!sid) continue;
+    if (seen.has(sid)) throw new Error(t('dupId', { id: sid }));
+    seen.add(sid);
+    const g = k => (map[k] != null ? String(r[map[k]] ?? '').trim() || null : null);
+    out.push({
+      student_id: sid,
+      no_in_list: map.no_in_list != null && r[map.no_in_list] !== '' ? Number(r[map.no_in_list]) || null : null,
+      name_en: nameEn || null, name_km: nameKm || null,
+      sex: g('sex'), stu_group: g('stu_group'), grade: g('grade'),
+      dob: map.dob != null ? toIsoDate(r[map.dob]) : null,
+      old_new: g('old_new'), academics: g('academics')
+    });
+  }
+  return out;
+}
+$('impBtn').addEventListener('click', () => {
+  pending = null; $('impFile').value = ''; $('impYear').value = state.year || ''; $('impMsg').textContent = ''; $('impGo').disabled = true;
+  $('impDlg').showModal();
+});
+$('impCancel').addEventListener('click', () => $('impDlg').close());
+$('impFile').addEventListener('change', async e => {
+  pending = null; $('impGo').disabled = true; $('impMsg').textContent = t('parsing');
+  const f = e.target.files[0];
+  if (!f) { $('impMsg').textContent = ''; return; }
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    const list = parseStudents(wb);
+    if (!list || !list.length) { $('impMsg').textContent = t('badFile'); return; }
+    pending = list;
+    $('impMsg').textContent = t('previewN', { n: list.length });
+    $('impGo').disabled = false;
+  } catch (err) { $('impMsg').textContent = err.message || t('badFile'); }
+});
+$('impGo').addEventListener('click', async () => {
+  const year = $('impYear').value.trim();
+  if (!year || !pending) { $('impMsg').textContent = t('needYear'); return; }
+  if (state.years.includes(year) && !confirm(t('replaceWarn'))) return;
+  $('impGo').disabled = true;
+  try {
+    $('impMsg').textContent = t('importing', { n: pending.length });
+    const del = await sb.from('students_yearly').delete().eq('academic_year', year);
+    if (del.error) throw del.error;
+    const rows = pending.map(r => ({ ...r, academic_year: year }));
+    for (let i = 0; i < rows.length; i += 300) {
+      const { error } = await sb.from('students_yearly').insert(rows.slice(i, i + 300));
+      if (error) throw error;
+    }
+    $('impDlg').close();
+    state.year = year;
+    await loadYears();
+    await loadYear();
+  } catch (err) { $('impMsg').textContent = err.message || t('failed'); $('impGo').disabled = false; }
+});
+
+// ----- Excel export (admin): students of the selected year with card columns -----
+$('expBtn').addEventListener('click', () => {
+  const rows = filtered().map(s => {
+    const c = state.cards.get(s.student_id) || {};
+    return {
+      'Nº': s.no_in_list, 'Name in English': s.name_en, 'Name in Khmer': s.name_km, 'Student ID': s.student_id,
+      'Sex': s.sex, 'StuGroup': s.stu_group, 'Grade': s.grade, 'Date of Birth': s.dob, 'Old/New': s.old_new, 'Academics': s.academics,
+      'Has card': c.has_card ? 'Yes' : 'No', 'Printed on': c.printed_on || '', 'Received on': c.received_on || '', 'Note': c.note || ''
+    };
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), (state.year || 'students').slice(0, 31));
+  XLSX.writeFile(wb, `students-${state.year || 'all'}.xlsx`);
+});
+
+// ----- Start -----
+(async function init() {
+  applyI18n();
+  const { data } = await sb.auth.getSession();
+  state.isAdmin = !!(data && data.session);
+  sb.auth.onAuthStateChange((evt, session) => {
+    const on = !!session;
+    if (on !== state.isAdmin) setAdmin(on);
+  });
+  try {
+    await loadYears();
+    applyI18n();
+    await loadYear();
+  } catch (err) {
+    $('rows').innerHTML = `<tr><td colspan="15" class="empty">${esc(err.message || t('failed'))}</td></tr>`;
+  }
+})();
+})();
+</script>
+</body>
+</html>
