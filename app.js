@@ -16,7 +16,7 @@ const STR = {
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
     cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
-    cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
+    cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpMissing: 'រកមិនឃើញជួរ: {f}', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
     cdYear: 'ឆ្នាំសិក្សា', cdSearch: 'ស្វែងរកឈ្មោះ ឬលេខសិស្ស', cdAllGrades: 'ថ្នាក់ទាំងអស់', cdAll: 'ទាំងអស់', cdHasOpt: 'មានកាត', cdNoOpt: 'មិនទាន់មានកាត',
@@ -77,7 +77,7 @@ const STR = {
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
     cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
-    cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpBad: 'The file has no Student ID column',
+    cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpMissing: 'Columns not found: {f}', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
     cdYear: 'School year', cdSearch: 'Search name or student ID', cdAllGrades: 'All grades', cdAll: 'All', cdHasOpt: 'Has card', cdNoOpt: 'No card yet',
@@ -414,14 +414,32 @@ function cdIsoDate(v) {
   const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
 }
+// Loose header matching: finds the header row by its Student ID column, then maps the other columns by keyword.
+const CD_FIELDS = [
+  ['student_id', k => k.includes('studentid') || k === 'stdid'],
+  ['no_in_list', k => k === 'n' || k === 'no' || k === 'number'],
+  ['name_en', k => k.includes('english') || k === 'nameen'],
+  ['name_km', k => k.includes('khmer') || k === 'namekm'],
+  ['sex', k => k === 'sex' || k === 'gender'],
+  ['stu_group', k => k === 'stugroup' || k === 'group'],
+  ['grade', k => k === 'grade' || k === 'class'],
+  ['dob', k => k.includes('birth') || k === 'dob'],
+  ['old_new', k => k === 'oldnew'],
+  ['academics', k => k.includes('academ')],
+];
+const CD_LABEL = { name_en: 'ឈ្មោះ (EN)', name_km: 'ឈ្មោះ (KM)', sex: 'ភេទ', stu_group: 'ក្រុម', grade: 'ថ្នាក់', dob: 'ថ្ងៃកំណើត', old_new: 'ចាស់/ថ្មី', academics: 'ការសិក្សា', no_in_list: 'Nº' };
 function cdParseStudents(wb) {
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-  const hi = rows.findIndex(r => r.some(c => cdKey(c) === 'studentid'));
+  const hi = rows.findIndex(r => r.some(c => cdKey(c).includes('studentid')));
   if (hi < 0) return null;
   const map = {};
-  rows[hi].forEach((c, idx) => { const k = CD_COLS[cdKey(c)]; if (k) map[k] = idx; });
-  if (map.student_id == null) return null;
+  rows[hi].forEach((c, idx) => {
+    const k = cdKey(c);
+    if (!k) return;
+    for (const [field, test] of CD_FIELDS) if (map[field] == null && test(k)) { map[field] = idx; break; }
+  });
+  const missing = CD_FIELDS.map(([f]) => f).filter(f => map[f] == null && f !== 'no_in_list' && f !== 'old_new' && f !== 'academics').map(f => CD_LABEL[f]);
   const out = [], seen = new Set();
   for (const r of rows.slice(hi + 1)) {
     const sid = String(r[map.student_id] ?? '').trim();
@@ -429,18 +447,16 @@ function cdParseStudents(wb) {
     if (seen.has(sid)) throw new Error(t('cdImpDup').replace('{id}', sid));
     seen.add(sid);
     const txt = k => (map[k] != null ? String(r[map[k]] ?? '').trim() || null : null);
-    const nameEn = map.name_en != null ? String(r[map.name_en] ?? '').trim() || null : null;
-    const nameKm = map.name_km != null ? String(r[map.name_km] ?? '').trim() || null : null;
     out.push({
       student_id: sid,
       no_in_list: map.no_in_list != null && r[map.no_in_list] !== '' ? Number(r[map.no_in_list]) || null : null,
-      name_en: nameEn, name_km: nameKm,
+      name_en: txt('name_en'), name_km: txt('name_km'),
       sex: txt('sex'), stu_group: txt('stu_group'), grade: txt('grade'),
       dob: map.dob != null ? cdIsoDate(r[map.dob]) : null,
       old_new: txt('old_new'), academics: txt('academics')
     });
   }
-  return out;
+  return { list: out, missing };
 }
 function openCdImport() {
   cdImpRows = null;
@@ -458,10 +474,12 @@ $('cdImpFile').addEventListener('change', async e => {
   if (!f) return;
   try {
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-    const list = cdParseStudents(wb);
-    if (!list || !list.length) { $('cdImpMsg').textContent = t('cdImpBad'); return; }
-    cdImpRows = list;
-    $('cdImpMsg').textContent = t('cdImpCount').replace('{n}', list.length);
+    const res = cdParseStudents(wb);
+    if (!res || !res.list.length) { $('cdImpMsg').textContent = t('cdImpBad'); return; }
+    cdImpRows = res.list;
+    let msg = t('cdImpCount').replace('{n}', res.list.length);
+    if (res.missing.length) msg += '\n' + t('cdImpMissing').replace('{f}', res.missing.join(', '));
+    $('cdImpMsg').textContent = msg;
     $('cdImpGo').disabled = false;
   } catch (err) { $('cdImpMsg').textContent = err.message || t('cdImpBad'); }
 });
