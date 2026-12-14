@@ -15,6 +15,10 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
+    cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
+    cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
+    cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
     cdYear: 'ឆ្នាំសិក្សា', cdSearch: 'ស្វែងរកឈ្មោះ ឬលេខសិស្ស', cdAllGrades: 'ថ្នាក់ទាំងអស់', cdAll: 'ទាំងអស់', cdHasOpt: 'មានកាត', cdNoOpt: 'មិនទាន់មានកាត',
     cdTotal: 'សិស្សសរុប', cdHas: 'មានកាត', cdNo: 'មិនទាន់មានកាត', cdViewNote: 'មើលតែ · ស្ថានភាពកាតមើលបានតែ admin', cdAdminNote: 'admin អាចកែស្ថានភាពកាតនៅទីនេះ',
     cdNoSession: 'សូមចូល admin ម្តងទៀតដើម្បីកែស្ថានភាពកាត', cdNoData: 'មិនទាន់មានបញ្ជីសិស្ស', cdNoMatch: 'រកមិនឃើញ', cdLoadErr: 'មិនអាចទាញទិន្នន័យបាន',
@@ -72,6 +76,10 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
+    cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpBad: 'The file has no Student ID column',
+    cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
+    cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
     cdYear: 'School year', cdSearch: 'Search name or student ID', cdAllGrades: 'All grades', cdAll: 'All', cdHasOpt: 'Has card', cdNoOpt: 'No card yet',
     cdTotal: 'Total students', cdHas: 'Has card', cdNo: 'No card yet', cdViewNote: 'View only · card status is visible to admin only', cdAdminNote: 'Admin can change card status here',
     cdNoSession: 'Please sign in as admin again to change card status', cdNoData: 'No student list yet', cdNoMatch: 'No match', cdLoadErr: 'Could not load the data',
@@ -334,6 +342,7 @@ function cardsShell() {
       <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
       ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
+      ${admin ? '<button class="btn ghost sm" type="button" id="cdImp">' + t('cdImport') + '</button>' : ''}
       <span class="cd-stat" id="cdStat"></span>
     </div>
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
@@ -383,6 +392,102 @@ function renderCards() {
   if (!cd.loaded) { $('cdRows').innerHTML = `<tr><td colspan="11" class="empty">…</td></tr>`; return; }
   renderCardRows();
 }
+
+// ---- Student list import (admin): replaces one academic year's list, keeps card records ----
+let cdImpRows = null;
+const cdKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const CD_COLS = { n: 'no_in_list', no: 'no_in_list', nameinenglish: 'name_en', nameinkhmer: 'name_km', studentid: 'student_id', sex: 'sex',
+  stugroup: 'stu_group', grade: 'grade', dateofbirth: 'dob', oldnew: 'old_new', academics: 'academics' };
+function cdIsoDate(v) {
+  if (v === '' || v == null) return null;
+  if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); return d ? `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}` : null; }
+  if (v instanceof Date) return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+function cdParseStudents(wb) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+  const hi = rows.findIndex(r => r.some(c => cdKey(c) === 'studentid'));
+  if (hi < 0) return null;
+  const map = {};
+  rows[hi].forEach((c, idx) => { const k = CD_COLS[cdKey(c)]; if (k) map[k] = idx; });
+  if (map.student_id == null) return null;
+  const out = [], seen = new Set();
+  for (const r of rows.slice(hi + 1)) {
+    const sid = String(r[map.student_id] ?? '').trim();
+    if (!sid) continue;
+    if (seen.has(sid)) throw new Error(t('cdImpDup').replace('{id}', sid));
+    seen.add(sid);
+    const txt = k => (map[k] != null ? String(r[map[k]] ?? '').trim() || null : null);
+    const nameEn = map.name_en != null ? String(r[map.name_en] ?? '').trim() || null : null;
+    const nameKm = map.name_km != null ? String(r[map.name_km] ?? '').trim() || null : null;
+    out.push({
+      student_id: sid,
+      no_in_list: map.no_in_list != null && r[map.no_in_list] !== '' ? Number(r[map.no_in_list]) || null : null,
+      name_en: nameEn, name_km: nameKm,
+      sex: txt('sex'), stu_group: txt('stu_group'), grade: txt('grade'),
+      dob: map.dob != null ? cdIsoDate(r[map.dob]) : null,
+      old_new: txt('old_new'), academics: txt('academics')
+    });
+  }
+  return out;
+}
+function openCdImport() {
+  cdImpRows = null;
+  $('cdImpYear').value = state.cd.year || '';
+  $('cdImpFile').value = '';
+  $('cdImpMsg').textContent = '';
+  $('cdImpGo').disabled = true;
+  $('cdImpDlg').showModal();
+}
+$('cdImpCancel').addEventListener('click', () => $('cdImpDlg').close());
+$('cdImpFile').addEventListener('change', async e => {
+  cdImpRows = null; $('cdImpGo').disabled = true;
+  const f = e.target.files[0];
+  $('cdImpMsg').textContent = '';
+  if (!f) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    const list = cdParseStudents(wb);
+    if (!list || !list.length) { $('cdImpMsg').textContent = t('cdImpBad'); return; }
+    cdImpRows = list;
+    $('cdImpMsg').textContent = t('cdImpCount').replace('{n}', list.length);
+    $('cdImpGo').disabled = false;
+  } catch (err) { $('cdImpMsg').textContent = err.message || t('cdImpBad'); }
+});
+$('cdImpGo').addEventListener('click', async () => {
+  const cd = state.cd;
+  const year = $('cdImpYear').value.trim();
+  if (!cd.admin) { $('cdImpMsg').textContent = t('cdImpNoAdmin'); return; }
+  if (!year) { $('cdImpMsg').textContent = t('cdImpNeedYear'); return; }
+  if (!cdImpRows) return;
+  if (cd.years.includes(year) && !confirm(t('cdImpReplace'))) return;
+  $('cdImpGo').disabled = true;
+  try {
+    $('cdImpMsg').textContent = t('cdImpBusy');
+    const del = await sb.from('students_yearly').delete().eq('academic_year', year);
+    if (del.error) throw del.error;
+    const rows = cdImpRows.map(r => ({ ...r, academic_year: year }));
+    for (let i = 0; i < rows.length; i += 300) {
+      const { error } = await sb.from('students_yearly').insert(rows.slice(i, i + 300));
+      if (error) throw error;
+    }
+    $('cdImpDlg').close();
+    cd.years = []; cd.year = year; cd.grade = ''; cd.loaded = false;
+    await loadCards();
+  } catch (err) {
+    $('cdImpMsg').textContent = err.message || t('cdFail');
+    $('cdImpGo').disabled = false;
+  }
+});
+$('content').addEventListener('click', e => {
+  if (state.view !== 'cards' || e.target.id !== 'cdImp') return;
+  if (!state.cd.admin) { toast(t('cdImpNoAdmin')); return; }
+  openCdImport();
+});
 
 // One delegated listener for the cards view: the table is rebuilt on each change.
 async function saveCard(tr) {

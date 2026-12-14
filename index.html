@@ -154,6 +154,14 @@ a.gate-tile{text-decoration:none;color:inherit}
 .cd-save.ok{color:#059669}.cd-save.err{color:#dc2626}
 table.cd-tbl{min-width:0}
 table.cd-tbl th,table.cd-tbl td{white-space:nowrap}
+.cd-dlg{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:0;width:min(460px,94vw);box-shadow:var(--shadow)}
+.cd-dlg::backdrop{background:rgba(15,16,30,.55)}
+.cd-dlg-body{padding:18px;display:grid;gap:12px}
+.cd-dlg-body h3{margin:0;font-size:17px}
+.cd-dlg-body label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+.cd-dlg-body input[type=text]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--row);color:var(--text)}
+.cd-dlg-msg{font-size:13px;color:var(--muted);min-height:18px}
+.cd-dlg-acts{display:flex;gap:8px;justify-content:flex-end}
 .gate-txt b{display:block;font-size:14px;line-height:1.35}
 .gate-txt small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:500}
 .duty-slot{display:inline-flex;align-items:center;gap:6px;background:#fef9c3;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;white-space:nowrap}
@@ -340,6 +348,25 @@ table.hr-duty thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;box-sh
     </button>
   </div>
 </div>
+
+<dialog id="cdImpDlg" class="cd-dlg">
+  <div class="cd-dlg-body">
+    <h3 data-i18n="cdImpTitle"></h3>
+    <div>
+      <label for="cdImpYear" data-i18n="cdImpYearLbl"></label>
+      <input type="text" id="cdImpYear" placeholder="2026-2027">
+    </div>
+    <div>
+      <label for="cdImpFile" data-i18n="cdImpFileLbl"></label>
+      <input type="file" id="cdImpFile" accept=".xlsx,.xls">
+    </div>
+    <div class="cd-dlg-msg" id="cdImpMsg"></div>
+    <div class="cd-dlg-acts">
+      <button class="btn ghost sm" type="button" id="cdImpCancel" data-i18n="cdImpCancel"></button>
+      <button class="btn primary sm" type="button" id="cdImpGo" disabled data-i18n="cdImpGo"></button>
+    </div>
+  </div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
