@@ -15,7 +15,7 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
-    cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdAllSex: 'ភេទទាំងអស់', cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
     cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
@@ -76,7 +76,7 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
-    cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdAllSex: 'All sexes', cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
     cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
@@ -133,7 +133,7 @@ const state = {
   filter: 'all', view: 'table', search: '', sort: 'name',
   teachers: [], settings: {}, editId: null, role: 'admin',
   hr: { rows: [], sel: null, error: false, duty: {} },
-  cd: { loaded: false, loading: false, error: '', admin: false, year: '', years: [], students: [], cards: new Map(), q: '', grade: '', card: 'all' }
+  cd: { loaded: false, loading: false, error: '', admin: false, year: '', years: [], students: [], cards: new Map(), q: '', grade: '', sex: '', card: 'all' }
 };
 
 const t = k => (STR[state.lang][k] ?? k);
@@ -305,6 +305,12 @@ async function loadCardYear() {
   }
   const grades = [...new Set(cd.students.map(s => s.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (cd.grade && !grades.includes(cd.grade)) cd.grade = '';
+  if (cd.sex && !cdSexValues().includes(cd.sex)) cd.sex = '';
+}
+
+// Distinct sex values in the loaded list (taken from the file, so the wording matches it).
+function cdSexValues() {
+  return [...new Set(state.cd.students.map(s => s.sex).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
 function fillCdControls(grades) {
@@ -314,6 +320,9 @@ function fillCdControls(grades) {
   $('cdYear').value = cd.year;
   $('cdGrade').innerHTML = `<option value="">${t('cdAllGrades')}</option>` + grade.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
   $('cdGrade').value = cd.grade;
+  const sexes = cdSexValues();
+  $('cdSex').innerHTML = `<option value="">${t('cdAllSex')}</option>` + sexes.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('cdSex').value = cd.sex;
   if (cd.admin) {
     $('cdCard').innerHTML = `<option value="all">${t('cdAll')}</option><option value="has">${t('cdHasOpt')}</option><option value="no">${t('cdNoOpt')}</option>`;
     $('cdCard').value = cd.card;
@@ -324,6 +333,7 @@ function cdFiltered() {
   const cd = state.cd, q = cd.q.trim().toLowerCase();
   return cd.students.filter(s => {
     if (cd.grade && s.grade !== cd.grade) return false;
+    if (cd.sex && s.sex !== cd.sex) return false;
     if (q && ![s.student_id, s.name_en, s.name_km].some(v => String(v || '').toLowerCase().includes(q))) return false;
     if (cd.admin && cd.card !== 'all') {
       const has = !!(cd.cards.get(s.student_id) || {}).has_card;
@@ -341,6 +351,7 @@ function cardsShell() {
       <select id="cdYear" aria-label="${t('cdYear')}"></select>
       <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
+      <select id="cdSex" aria-label="${t('cdAllSex')}"></select>
       ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
       ${admin ? '<button class="btn ghost sm" type="button" id="cdImp">' + t('cdImport') + '</button>' : ''}
       <span class="cd-stat" id="cdStat"></span>
@@ -525,6 +536,7 @@ $('content').addEventListener('change', async e => {
     fillCdControls(); renderCardRows(); return;
   }
   if (id === 'cdGrade') { cd.grade = e.target.value; renderCardRows(); return; }
+  if (id === 'cdSex') { cd.sex = e.target.value; renderCardRows(); return; }
   if (id === 'cdCard') { cd.card = e.target.value; renderCardRows(); return; }
   if (e.target.dataset.cd) {
     if (!cd.admin) { toast(t('cdNoSession')); return; }
