@@ -15,7 +15,7 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
-    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdAllTip: 'ធីកទាំងអស់ (តាមថ្នាក់ និងតម្រងដែលជ្រើស)', cdDel: 'លុបឆ្នាំនេះ', cdDelPrompt: 'ដើម្បីលុប សូមវាយឆ្នាំសិក្សា {y} ឲ្យត្រឹមត្រូវ។ ការនេះលុបសិស្ស និងកាតសិស្សទាំងអស់នៃឆ្នាំនោះ ហើយមិនអាចត្រឡប់វិញបានទេ', cdDelWrong: 'ឆ្នាំមិនត្រូវ ការលុបត្រូវបានបោះបង់', cdDelDone: 'បានលុបឆ្នាំ {y}', cdDelNoYear: 'មិនមានឆ្នាំសម្រាប់លុប', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdExport: 'នាំចេញ Excel', cdAllTip: 'ធីកទាំងអស់ (តាមថ្នាក់ និងតម្រងដែលជ្រើស)', cdDel: 'លុបឆ្នាំនេះ', cdDelPrompt: 'ដើម្បីលុប សូមវាយឆ្នាំសិក្សា {y} ឲ្យត្រឹមត្រូវ។ ការនេះលុបសិស្ស និងកាតសិស្សទាំងអស់នៃឆ្នាំនោះ ហើយមិនអាចត្រឡប់វិញបានទេ', cdDelWrong: 'ឆ្នាំមិនត្រូវ ការលុបត្រូវបានបោះបង់', cdDelDone: 'បានលុបឆ្នាំ {y}', cdDelNoYear: 'មិនមានឆ្នាំសម្រាប់លុប', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
     cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpMissing: 'រកមិនឃើញជួរ: {f}', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
@@ -76,7 +76,7 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
-    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdAllTip: 'Tick all shown (by the selected grade and filters)', cdDel: 'Delete this year', cdDelPrompt: 'To delete, type the school year {y} exactly. This deletes all students and card records of that year and cannot be undone.', cdDelWrong: 'The year does not match. Deletion cancelled.', cdDelDone: 'Deleted year {y}', cdDelNoYear: 'No year to delete', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdExport: 'Export Excel', cdAllTip: 'Tick all shown (by the selected grade and filters)', cdDel: 'Delete this year', cdDelPrompt: 'To delete, type the school year {y} exactly. This deletes all students and card records of that year and cannot be undone.', cdDelWrong: 'The year does not match. Deletion cancelled.', cdDelDone: 'Deleted year {y}', cdDelNoYear: 'No year to delete', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
     cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpMissing: 'Columns not found: {f}', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
@@ -351,6 +351,7 @@ function cardsShell() {
       ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
       ${admin ? '<button class="btn ghost sm" type="button" id="cdImp">' + t('cdImport') + '</button>' : ''}
       ${admin ? '<button class="btn ghost sm cd-danger" type="button" id="cdDel">' + t('cdDel') + '</button>' : ''}
+      <button class="btn ghost sm" type="button" id="cdExp">${t('cdExport')}</button>
       <span class="cd-stat" id="cdStat"></span>
     </div>
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
@@ -519,8 +520,27 @@ $('content').addEventListener('click', e => {
     openCdImport();
   } else if (e.target.id === 'cdDel') {
     deleteCdYear();
+  } else if (e.target.id === 'cdExp') {
+    exportCdExcel();
   }
 });
+
+// Exports the list as currently shown, in the same column layout as the import file.
+function exportCdExcel() {
+  const cd = state.cd;
+  const list = cdFiltered();
+  if (!list.length) { toast(t('cdNoMatch')); return; }
+  const rows = list.map((s, i) => {
+    const c = cd.cards.get(s.student_id) || {};
+    const r = { 'No.': i + 1, 'Student ID': s.student_id, 'Student Name English': s.name_en, 'Student Name Khmer': s.name_km,
+      'Gender English': s.sex, 'Group': s.stu_group, 'Grade/Class': s.grade };
+    if (cd.admin) { r['Has card'] = c.has_card ? 'Yes' : 'No'; r['Received on'] = c.received_on || ''; r['Note'] = c.note || ''; }
+    return r;
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), (cd.year || 'students').slice(0, 31));
+  XLSX.writeFile(wb, `students-${cd.year || 'all'}.xlsx`);
+}
 
 // Sets the card status for many students at once (used by the header tick box).
 async function setCdCards(list, value) {
