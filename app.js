@@ -418,11 +418,11 @@ function cdIsoDate(v) {
 const CD_FIELDS = [
   ['student_id', k => k.includes('studentid') || k === 'stdid'],
   ['no_in_list', k => k === 'n' || k === 'no' || k === 'number'],
-  ['name_en', k => k.includes('english') || k === 'nameen'],
-  ['name_km', k => k.includes('khmer') || k === 'namekm'],
-  ['sex', k => k === 'sex' || k === 'gender'],
+  ['name_en', k => k.includes('name') && k.includes('english')],
+  ['name_km', k => k.includes('name') && k.includes('khmer')],
+  ['sex', k => k === 'sex' || k.includes('gender')],
   ['stu_group', k => k === 'stugroup' || k === 'group'],
-  ['grade', k => k === 'grade' || k === 'class'],
+  ['grade', k => k.includes('grade') || k.includes('class')],
   ['dob', k => k.includes('birth') || k === 'dob'],
   ['old_new', k => k === 'oldnew'],
   ['academics', k => k.includes('academ')],
@@ -439,7 +439,8 @@ function cdParseStudents(wb) {
     if (!k) return;
     for (const [field, test] of CD_FIELDS) if (map[field] == null && test(k)) { map[field] = idx; break; }
   });
-  const missing = CD_FIELDS.map(([f]) => f).filter(f => map[f] == null && f !== 'no_in_list' && f !== 'old_new' && f !== 'academics').map(f => CD_LABEL[f]);
+  // Only these are required; the others are optional and may be missing from the file.
+  const missing = ['name_en', 'name_km', 'sex', 'stu_group', 'grade'].filter(f => map[f] == null).map(f => CD_LABEL[f]);
   const out = [], seen = new Set();
   for (const r of rows.slice(hi + 1)) {
     const sid = String(r[map.student_id] ?? '').trim();
