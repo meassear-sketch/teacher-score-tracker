@@ -452,7 +452,7 @@ $('expBtn').addEventListener('click', () => {
     return {
       'Nº': s.no_in_list, 'Name in English': s.name_en, 'Name in Khmer': s.name_km, 'Student ID': s.student_id,
       'Sex': s.sex, 'StuGroup': s.stu_group, 'Grade': s.grade, 'Date of Birth': s.dob, 'Old/New': s.old_new, 'Academics': s.academics,
-      'Has card': c.has_card ? 'Yes' : 'No', 'Printed on': c.printed_on || '', 'Received on': c.received_on || '', 'Note': c.note || ''
+      'Has card': c.has_card ? 'Yes' : 'No', 'Status': c.has_card ? 'មានកាត' : 'មិនទាន់មានកាត', 'Printed on': c.printed_on || '', 'Received on': c.received_on || '', 'Note': c.note || ''
     };
   });
   const wb = XLSX.utils.book_new();

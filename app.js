@@ -534,7 +534,12 @@ function exportCdExcel() {
     const c = cd.cards.get(s.student_id) || {};
     const r = { 'No.': i + 1, 'Student ID': s.student_id, 'Student Name English': s.name_en, 'Student Name Khmer': s.name_km,
       'Gender English': s.sex, 'Group': s.stu_group, 'Grade/Class': s.grade };
-    if (cd.admin) { r['Has card'] = c.has_card ? 'Yes' : 'No'; r['Received on'] = c.received_on || ''; r['Note'] = c.note || ''; }
+    if (cd.admin) {
+      r['Has card'] = c.has_card ? 'Yes' : 'No';
+      r['Status'] = c.has_card ? 'មានកាត' : 'មិនទាន់មានកាត';
+      r['Received on'] = c.received_on || '';
+      r['Note'] = c.note || '';
+    }
     return r;
   });
   const wb = XLSX.utils.book_new();
