@@ -15,7 +15,7 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
-    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdDel: 'លុបឆ្នាំនេះ', cdDelPrompt: 'ដើម្បីលុប សូមវាយឆ្នាំសិក្សា {y} ឲ្យត្រឹមត្រូវ។ ការនេះលុបសិស្ស និងកាតសិស្សទាំងអស់នៃឆ្នាំនោះ ហើយមិនអាចត្រឡប់វិញបានទេ', cdDelWrong: 'ឆ្នាំមិនត្រូវ ការលុបត្រូវបានបោះបង់', cdDelDone: 'បានលុបឆ្នាំ {y}', cdDelNoYear: 'មិនមានឆ្នាំសម្រាប់លុប', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
     cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpMissing: 'រកមិនឃើញជួរ: {f}', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
@@ -76,7 +76,7 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
-    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdDel: 'Delete this year', cdDelPrompt: 'To delete, type the school year {y} exactly. This deletes all students and card records of that year and cannot be undone.', cdDelWrong: 'The year does not match. Deletion cancelled.', cdDelDone: 'Deleted year {y}', cdDelNoYear: 'No year to delete', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
     cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpMissing: 'Columns not found: {f}', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
@@ -350,6 +350,7 @@ function cardsShell() {
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
       ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
       ${admin ? '<button class="btn ghost sm" type="button" id="cdImp">' + t('cdImport') + '</button>' : ''}
+      ${admin ? '<button class="btn ghost sm cd-danger" type="button" id="cdDel">' + t('cdDel') + '</button>' : ''}
       <span class="cd-stat" id="cdStat"></span>
     </div>
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
@@ -509,10 +510,36 @@ $('cdImpGo').addEventListener('click', async () => {
   }
 });
 $('content').addEventListener('click', e => {
-  if (state.view !== 'cards' || e.target.id !== 'cdImp') return;
-  if (!state.cd.admin) { toast(t('cdImpNoAdmin')); return; }
-  openCdImport();
+  if (state.view !== 'cards') return;
+  if (e.target.id === 'cdImp') {
+    if (!state.cd.admin) { toast(t('cdImpNoAdmin')); return; }
+    openCdImport();
+  } else if (e.target.id === 'cdDel') {
+    deleteCdYear();
+  }
 });
+
+// Deletes one academic year: its student list and its card records. Needs the year typed out exactly.
+async function deleteCdYear() {
+  const cd = state.cd;
+  const y = cd.year;
+  if (!cd.admin) { toast(t('cdImpNoAdmin')); return; }
+  if (!y) { toast(t('cdDelNoYear')); return; }
+  const typed = prompt(t('cdDelPrompt').replace('{y}', y));
+  if (typed === null) return;
+  if (typed.trim() !== y) { toast(t('cdDelWrong')); return; }
+  try {
+    const c = await sb.from('id_cards').delete().eq('academic_year', y);
+    if (c.error) throw c.error;
+    const st = await sb.from('students_yearly').delete().eq('academic_year', y);
+    if (st.error) throw st.error;
+    toast(t('cdDelDone').replace('{y}', y));
+    cd.years = []; cd.year = ''; cd.grade = ''; cd.loaded = false;
+    await loadCards();
+  } catch (err) {
+    toast(err.message || t('cdFail'));
+  }
+}
 
 // One delegated listener for the cards view: the table is rebuilt on each change.
 async function saveCard(tr) {
