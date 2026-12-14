@@ -50,6 +50,7 @@ dialog::backdrop{background:rgba(15,16,30,.55)}
 .dlg .row{display:grid;gap:6px}
 .dlg label{font-size:13px;color:var(--muted)}
 .dlg .err{color:var(--red);font-size:13px;min-height:18px}
+.dlg #impMsg{white-space:pre-line}
 .dlg .acts{display:flex;gap:8px;justify-content:flex-end}
 .adm-only{display:none}
 body.admin .adm-only{display:revert}
@@ -172,7 +173,7 @@ const STR = {
     cNote:'កំណត់សម្គាល់', cSave:'ស្ថានភាព', saving:'កំពុងរក្សា…', saved:'បានរក្សា ✓', failed:'បរាជ័យ', noData:'មិនទាន់មានទិន្នន័យ — admin សូមនាំចូល Excel',
     noMatch:'រកមិនឃើញ', loginTitle:'ចូល Admin', password:'លេខសម្ងាត់', signIn:'ចូល', cancel:'បោះបង់', wrongPw:'លេខសម្ងាត់មិនត្រឹមត្រូវ',
     importTitle:'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', year:'ឆ្នាំសិក្សា (ឧ. 2026-2027)', file:'ឯកសារ Excel', importGo:'នាំចូល', parsing:'កំពុងអាន…',
-    previewN:'រកឃើញសិស្ស {n} នាក់', replaceWarn:'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។',
+    previewN:'រកឃើញសិស្ស {n} នាក់', missingCols:'រកមិនឃើញជួរ: {f}', replaceWarn:'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។',
     badFile:'ឯកសារមិនមានជួរ Student ID ឬឈ្មោះ', dupId:'លេខសិស្សស្ទួន: {id}', importing:'កំពុងនាំចូល {n}…', importDone:'បាននាំចូលសិស្ស {n} នាក់',
     needYear:'សូមបញ្ចូលឆ្នាំសិក្សា'},
   en: {title:'Student Manager', sub:'Student list and ID card tracking', login:'Admin sign in', logout:'Sign out', search:'Search name or student ID',
@@ -182,7 +183,7 @@ const STR = {
     cNote:'Note', cSave:'Status', saving:'Saving…', saved:'Saved ✓', failed:'Failed', noData:'No data yet — admin, please import the Excel file',
     noMatch:'No match', loginTitle:'Admin sign in', password:'Password', signIn:'Sign in', cancel:'Cancel', wrongPw:'Wrong password',
     importTitle:'Import the student list for a school year', year:'School year (e.g. 2026-2027)', file:'Excel file', importGo:'Import', parsing:'Reading…',
-    previewN:'Found {n} students', replaceWarn:'This year already has a list. Importing replaces that list (the card records are kept).',
+    previewN:'Found {n} students', missingCols:'Columns not found: {f}', replaceWarn:'This year already has a list. Importing replaces that list (the card records are kept).',
     badFile:'The file has no Student ID or name column', dupId:'Duplicate student ID: {id}', importing:'Importing {n}…', importDone:'Imported {n} students',
     needYear:'Please enter the school year'}
 };
@@ -350,8 +351,20 @@ async function setAdmin(on) {
 // ----- Excel import (admin): replaces one academic year's student list -----
 let pending = null;
 const hdrKey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-const COLS = { n: 'no_in_list', no: 'no_in_list', nameinenglish: 'name_en', nameinkhmer: 'name_km', studentid: 'student_id', sex: 'sex',
-  stugroup: 'stu_group', grade: 'grade', dateofbirth: 'dob', oldnew: 'old_new', academics: 'academics' };
+// Loose header matching: finds the header row by its Student ID column, then maps the other columns by keyword.
+const FIELDS = [
+  ['student_id', k => k.includes('studentid') || k === 'stdid'],
+  ['no_in_list', k => k === 'n' || k === 'no' || k === 'number'],
+  ['name_en', k => k.includes('name') && k.includes('english')],
+  ['name_km', k => k.includes('name') && k.includes('khmer')],
+  ['sex', k => k === 'sex' || k.includes('gender')],
+  ['stu_group', k => k === 'stugroup' || k === 'group'],
+  ['grade', k => k.includes('grade') || k.includes('class')],
+  ['dob', k => k.includes('birth') || k === 'dob'],
+  ['old_new', k => k === 'oldnew'],
+  ['academics', k => k.includes('academ')],
+];
+const FIELD_LABEL = { name_en: 'ឈ្មោះ (EN)', name_km: 'ឈ្មោះ (KM)', sex: 'ភេទ', stu_group: 'ក្រុម', grade: 'ថ្នាក់' };
 function toIsoDate(v) {
   if (v === '' || v == null) return null;
   if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); if (!d) return null; return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`; }
@@ -359,36 +372,37 @@ function toIsoDate(v) {
   const s = String(v).trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  return null;
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
 }
 function parseStudents(wb) {
   const ws = wb.Sheets[wb.SheetNames[0]];
   const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
-  const hi = rows.findIndex(r => r.some(c => hdrKey(c) === 'studentid'));
+  const hi = rows.findIndex(r => r.some(c => hdrKey(c).includes('studentid')));
   if (hi < 0) return null;
   const map = {};
-  rows[hi].forEach((c, idx) => { const k = COLS[hdrKey(c)]; if (k) map[k] = idx; });
-  if (map.student_id == null) return null;
+  rows[hi].forEach((c, idx) => {
+    const k = hdrKey(c);
+    if (!k) return;
+    for (const [field, test] of FIELDS) if (map[field] == null && test(k)) { map[field] = idx; break; }
+  });
+  const missing = ['name_en', 'name_km', 'sex', 'stu_group', 'grade'].filter(f => map[f] == null).map(f => FIELD_LABEL[f]);
   const out = [], seen = new Set();
   for (const r of rows.slice(hi + 1)) {
     const sid = String(r[map.student_id] ?? '').trim();
-    const nameEn = map.name_en != null ? String(r[map.name_en] ?? '').trim() : '';
-    const nameKm = map.name_km != null ? String(r[map.name_km] ?? '').trim() : '';
     if (!sid) continue;
     if (seen.has(sid)) throw new Error(t('dupId', { id: sid }));
     seen.add(sid);
-    const g = k => (map[k] != null ? String(r[map[k]] ?? '').trim() || null : null);
+    const txt = k => (map[k] != null ? String(r[map[k]] ?? '').trim() || null : null);
     out.push({
       student_id: sid,
       no_in_list: map.no_in_list != null && r[map.no_in_list] !== '' ? Number(r[map.no_in_list]) || null : null,
-      name_en: nameEn || null, name_km: nameKm || null,
-      sex: g('sex'), stu_group: g('stu_group'), grade: g('grade'),
+      name_en: txt('name_en'), name_km: txt('name_km'),
+      sex: txt('sex'), stu_group: txt('stu_group'), grade: txt('grade'),
       dob: map.dob != null ? toIsoDate(r[map.dob]) : null,
-      old_new: g('old_new'), academics: g('academics')
+      old_new: txt('old_new'), academics: txt('academics')
     });
   }
-  return out;
+  return { list: out, missing };
 }
 $('impBtn').addEventListener('click', () => {
   pending = null; $('impFile').value = ''; $('impYear').value = state.year || ''; $('impMsg').textContent = ''; $('impGo').disabled = true;
@@ -401,10 +415,12 @@ $('impFile').addEventListener('change', async e => {
   if (!f) { $('impMsg').textContent = ''; return; }
   try {
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-    const list = parseStudents(wb);
-    if (!list || !list.length) { $('impMsg').textContent = t('badFile'); return; }
-    pending = list;
-    $('impMsg').textContent = t('previewN', { n: list.length });
+    const res = parseStudents(wb);
+    if (!res || !res.list.length) { $('impMsg').textContent = t('badFile'); return; }
+    pending = res.list;
+    let msg = t('previewN', { n: res.list.length });
+    if (res.missing.length) msg += '\n' + t('missingCols', { f: res.missing.join(', ') });
+    $('impMsg').textContent = msg;
     $('impGo').disabled = false;
   } catch (err) { $('impMsg').textContent = err.message || t('badFile'); }
 });
