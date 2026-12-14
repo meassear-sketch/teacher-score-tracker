@@ -15,7 +15,7 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
-    cdAllSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdAllSex: 'ភេទ', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
     cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
@@ -76,7 +76,7 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
-    cdAllSex: 'Sex', cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdAllSex: 'Sex', cdSex: 'Sex', cdImport: 'Import Excel', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
     cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
@@ -358,7 +358,7 @@ function cardsShell() {
     </div>
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
     <div class="table-wrap tbl-scroll"><table class="cd-tbl"><thead><tr>
-      <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
+      <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdSex')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
       ${admin ? `<th>${t('cdHasCol')}</th><th>${t('cdPrinted')}</th><th>${t('cdReceived')}</th><th>${t('cdNote')}</th><th>${t('cdStatus')}</th>` : ''}
     </tr></thead><tbody id="cdRows"></tbody></table></div>`;
 }
@@ -374,7 +374,7 @@ function renderCardStat() {
 function renderCardRows() {
   const cd = state.cd;
   renderCardStat();
-  const cols = cd.admin ? 11 : 6;
+  const cols = cd.admin ? 12 : 7;
   const body = $('cdRows');
   if (!body) return;
   if (cd.error) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${esc(cd.error)}</td></tr>`; return; }
@@ -389,7 +389,7 @@ function renderCardRows() {
       <td><input type="date" data-cd="received" value="${esc(c.received_on || '')}"></td>
       <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"></td>
       <td class="cd-save" data-cd-save></td>` : '';
-    return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td>${esc(s.name_en)}</td><td>${esc(s.name_km)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${admin}</tr>`;
+    return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td>${esc(s.name_en)}</td><td>${esc(s.name_km)}</td><td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${admin}</tr>`;
   }).join('');
 }
 
@@ -400,7 +400,7 @@ function renderCards() {
     $('content').innerHTML = cardsShell();
     fillCdControls();
   }
-  if (!cd.loaded) { $('cdRows').innerHTML = `<tr><td colspan="11" class="empty">…</td></tr>`; return; }
+  if (!cd.loaded) { $('cdRows').innerHTML = `<tr><td colspan="12" class="empty">…</td></tr>`; return; }
   renderCardRows();
 }
 
