@@ -15,7 +15,7 @@ const STR = {
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
     vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
-    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdDel: 'លុបឆ្នាំនេះ', cdDelPrompt: 'ដើម្បីលុប សូមវាយឆ្នាំសិក្សា {y} ឲ្យត្រឹមត្រូវ។ ការនេះលុបសិស្ស និងកាតសិស្សទាំងអស់នៃឆ្នាំនោះ ហើយមិនអាចត្រឡប់វិញបានទេ', cdDelWrong: 'ឆ្នាំមិនត្រូវ ការលុបត្រូវបានបោះបង់', cdDelDone: 'បានលុបឆ្នាំ {y}', cdDelNoYear: 'មិនមានឆ្នាំសម្រាប់លុប', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
+    cdAllSex: '', cdSex: 'ភេទ', cdImport: 'នាំចូល Excel', cdAllTip: 'ធីកទាំងអស់ (តាមថ្នាក់ និងតម្រងដែលជ្រើស)', cdDel: 'លុបឆ្នាំនេះ', cdDelPrompt: 'ដើម្បីលុប សូមវាយឆ្នាំសិក្សា {y} ឲ្យត្រឹមត្រូវ។ ការនេះលុបសិស្ស និងកាតសិស្សទាំងអស់នៃឆ្នាំនោះ ហើយមិនអាចត្រឡប់វិញបានទេ', cdDelWrong: 'ឆ្នាំមិនត្រូវ ការលុបត្រូវបានបោះបង់', cdDelDone: 'បានលុបឆ្នាំ {y}', cdDelNoYear: 'មិនមានឆ្នាំសម្រាប់លុប', cdImpTitle: 'នាំចូលបញ្ជីសិស្សឆ្នាំសិក្សា', cdImpYearLbl: 'ឆ្នាំសិក្សា (ឧ. 2026-2027)', cdImpFileLbl: 'ឯកសារ Excel',
     cdImpCancel: 'បោះបង់', cdImpGo: 'នាំចូល', cdImpCount: 'រកឃើញសិស្ស {n} នាក់', cdImpMissing: 'រកមិនឃើញជួរ: {f}', cdImpBad: 'ឯកសារមិនមានជួរ Student ID',
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
@@ -76,7 +76,7 @@ const STR = {
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
     vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
-    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdDel: 'Delete this year', cdDelPrompt: 'To delete, type the school year {y} exactly. This deletes all students and card records of that year and cannot be undone.', cdDelWrong: 'The year does not match. Deletion cancelled.', cdDelDone: 'Deleted year {y}', cdDelNoYear: 'No year to delete', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
+    cdAllSex: '', cdSex: 'Sex', cdImport: 'Import Excel', cdAllTip: 'Tick all shown (by the selected grade and filters)', cdDel: 'Delete this year', cdDelPrompt: 'To delete, type the school year {y} exactly. This deletes all students and card records of that year and cannot be undone.', cdDelWrong: 'The year does not match. Deletion cancelled.', cdDelDone: 'Deleted year {y}', cdDelNoYear: 'No year to delete', cdImpTitle: 'Import the student list for a school year', cdImpYearLbl: 'School year (e.g. 2026-2027)', cdImpFileLbl: 'Excel file',
     cdImpCancel: 'Cancel', cdImpGo: 'Import', cdImpCount: 'Found {n} students', cdImpMissing: 'Columns not found: {f}', cdImpBad: 'The file has no Student ID column',
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
@@ -356,7 +356,7 @@ function cardsShell() {
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
     <div class="table-wrap tbl-scroll"><table class="cd-tbl"><thead><tr>
       <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdSex')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
-      ${admin ? `<th>${t('cdHasCol')}</th><th>${t('cdReceived')}</th><th>${t('cdNote')}</th><th>${t('cdStatus')}</th>` : ''}
+      ${admin ? `<th><input type="checkbox" id="cdAll" title="${t('cdAllTip')}" aria-label="${t('cdAllTip')}"> ${t('cdHasCol')}</th><th>${t('cdReceived')}</th><th>${t('cdNote')}</th><th>${t('cdStatus')}</th>` : ''}
     </tr></thead><tbody id="cdRows"></tbody></table></div>`;
 }
 
@@ -377,6 +377,9 @@ function renderCardRows() {
   if (cd.error) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${esc(cd.error)}</td></tr>`; return; }
   if (!cd.year) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${t('cdNoData')}</td></tr>`; return; }
   const list = cdFiltered();
+  // Header tick reflects whether every student shown has a card.
+  const all = document.getElementById('cdAll');
+  if (all) all.checked = list.length > 0 && list.every(s => !!(cd.cards.get(s.student_id) || {}).has_card);
   if (!list.length) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${t('cdNoMatch')}</td></tr>`; return; }
   body.innerHTML = list.map((s, i) => {
     const c = cd.cards.get(s.student_id) || {};
@@ -519,6 +522,24 @@ $('content').addEventListener('click', e => {
   }
 });
 
+// Sets the card status for many students at once (used by the header tick box).
+async function setCdCards(list, value) {
+  const cd = state.cd;
+  const stamp = new Date().toISOString();
+  const rows = list.map(s => {
+    const c = cd.cards.get(s.student_id) || {};
+    return { academic_year: cd.year, student_id: s.student_id, has_card: value,
+      printed_on: c.printed_on || null, received_on: c.received_on || null, note: c.note || null, updated_at: stamp };
+  });
+  for (let i = 0; i < rows.length; i += 300) {
+    const { error } = await sb.from('id_cards').upsert(rows.slice(i, i + 300), { onConflict: 'academic_year,student_id' });
+    if (error) { toast(t('cdFail')); renderCardRows(); return; }
+  }
+  rows.forEach(r => cd.cards.set(r.student_id, r));
+  renderCardRows();
+  toast(`${t('cdSaved')} (${rows.length})`);
+}
+
 // Deletes one academic year: its student list and its card records. Needs the year typed out exactly.
 async function deleteCdYear() {
   const cd = state.cd;
@@ -578,6 +599,13 @@ $('content').addEventListener('change', async e => {
   }
   if (id === 'cdGrade') { cd.grade = e.target.value; renderCardRows(); return; }
   if (id === 'cdCard') { cd.card = e.target.value; renderCardRows(); return; }
+  if (id === 'cdAll') {
+    if (!cd.admin) { toast(t('cdNoSession')); e.target.checked = !e.target.checked; return; }
+    const want = e.target.checked;
+    const list = cdFiltered().filter(s => !!(cd.cards.get(s.student_id) || {}).has_card !== want);
+    if (list.length) await setCdCards(list, want);
+    return;
+  }
   if (e.target.dataset.cd) {
     if (!cd.admin) { toast(t('cdNoSession')); return; }
     const tr = e.target.closest('tr[data-sid]');
