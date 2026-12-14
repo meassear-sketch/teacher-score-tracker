@@ -75,6 +75,9 @@ body.viewer #hrImportLabel,body.viewer .hr-admin{display:none !important}
 /* Homeroom section: eye-catching accents */
 .chip.hr{background:linear-gradient(120deg,#0d9488,#14b8a6);color:#fff;border-color:transparent}
 .chip.hr.on{background:linear-gradient(120deg,#f59e0b,#f97316);color:#fff}
+.chip.cds{border-color:#c4b5fd;color:#6d28d9}
+.chip.cds.on{background:linear-gradient(120deg,#8b5cf6,#4f46e5);color:#fff;border-color:transparent}
+[data-theme=dark] .chip.cds{border-color:#6d5bd0;color:#c4b5fd}
 .hr-name{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#4130c8;cursor:pointer;text-align:left}
 .hr-name:hover{text-decoration:underline}
 .grade-pill{display:inline-block;min-width:44px;text-align:center;border-radius:999px;padding:4px 10px;font-weight:700;color:#fff;background:linear-gradient(120deg,#f59e0b,#f97316)}
@@ -247,7 +250,7 @@ table.hr-duty thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;box-sh
       <button class="chip" data-view="table" data-i18n="vTable"></button>
       <button class="chip" data-view="board" data-i18n="vBoard"></button>
       <button class="chip" data-view="charts" data-i18n="vCharts"></button>
-      <button class="chip" data-view="cards" data-i18n="vCards"></button>
+      <button class="chip cds" data-view="cards" data-i18n="vCards"></button>
       <button class="chip hr" data-view="homeroom" data-i18n="vHome"></button>
     </div>
   </div>
