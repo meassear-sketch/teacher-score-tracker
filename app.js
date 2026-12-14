@@ -14,7 +14,12 @@ const STR = {
     total: 'គ្រូសរុបទាំងអស់', onTime: 'ប្រគល់រួច (ទាន់ពេល)', onTimeHint: 'ប្រគល់មុន ឬចំថ្ងៃកំណត់',
     late: 'ប្រគល់យឺត', notSub: 'មិនទាន់ប្រគល់', notHint: 'ហួសថ្ងៃកំណត់', pct: 'បានប្រគល់សរុប', avgLate: 'មធ្យមភាគថ្ងៃយឺត',
     fAll: 'ទាំងអស់', fOn: 'ប្រគល់រួច', fLate: 'ប្រគល់យឺត', fNot: 'មិនទាន់ប្រគល់',
-    vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក',
+    vTable: 'តារាងតាមដាន', vBoard: 'ផ្ទាំងគ្រូមិនទាន់', vCharts: 'ក្រាហ្វិក', vCards: 'កាតសិស្ស',
+    cdYear: 'ឆ្នាំសិក្សា', cdSearch: 'ស្វែងរកឈ្មោះ ឬលេខសិស្ស', cdAllGrades: 'ថ្នាក់ទាំងអស់', cdAll: 'ទាំងអស់', cdHasOpt: 'មានកាត', cdNoOpt: 'មិនទាន់មានកាត',
+    cdTotal: 'សិស្សសរុប', cdHas: 'មានកាត', cdNo: 'មិនទាន់មានកាត', cdViewNote: 'មើលតែ · ស្ថានភាពកាតមើលបានតែ admin', cdAdminNote: 'admin អាចកែស្ថានភាពកាតនៅទីនេះ',
+    cdNoSession: 'សូមចូល admin ម្តងទៀតដើម្បីកែស្ថានភាពកាត', cdNoData: 'មិនទាន់មានបញ្ជីសិស្ស', cdNoMatch: 'រកមិនឃើញ', cdLoadErr: 'មិនអាចទាញទិន្នន័យបាន',
+    cdId: 'លេខសិស្ស', cdNameEn: 'ឈ្មោះ (EN)', cdNameKm: 'ឈ្មោះ (KM)', cdGroup: 'ក្រុម', cdGrade: 'ថ្នាក់', cdHasCol: 'មានកាត',
+    cdPrinted: 'ថ្ងៃបោះពុម្ព', cdReceived: 'ថ្ងៃទទួល', cdNote: 'កំណត់សម្គាល់', cdStatus: 'ស្ថានភាព', cdSaving: 'កំពុងរក្សា…', cdSaved: 'បានរក្សា ✓', cdFail: 'បរាជ័យ',
     search: 'ស្វែងរកឈ្មោះគ្រូ ឬមុខវិជ្ជា...',
     sortName: 'តម្រៀបតាមឈ្មោះ', sortSub: 'តម្រៀបតាមមុខវិជ្ជា', sortStatus: 'តម្រៀបតាមស្ថានភាព', sortDays: 'តម្រៀបតាមចំនួនថ្ងៃ',
     no: '#', nameEn: 'ឈ្មោះ (EN)', nameKm: 'ឈ្មោះ (ខ្មែរ)', subject: 'មុខវិជ្ជា', classes: 'ថ្នាក់',
@@ -67,7 +72,12 @@ const STR = {
     total: 'Total teachers', onTime: 'Submitted on time', onTimeHint: 'Submitted on or before deadline',
     late: 'Submitted late', notSub: 'Not yet submitted', notHint: 'Overdue', pct: 'submitted', avgLate: 'avg late days',
     fAll: 'All', fOn: 'On time', fLate: 'Late', fNot: 'Not submitted',
-    vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts',
+    vTable: 'Tracker table', vBoard: 'Missing board', vCharts: 'Charts', vCards: 'Student cards',
+    cdYear: 'School year', cdSearch: 'Search name or student ID', cdAllGrades: 'All grades', cdAll: 'All', cdHasOpt: 'Has card', cdNoOpt: 'No card yet',
+    cdTotal: 'Total students', cdHas: 'Has card', cdNo: 'No card yet', cdViewNote: 'View only · card status is visible to admin only', cdAdminNote: 'Admin can change card status here',
+    cdNoSession: 'Please sign in as admin again to change card status', cdNoData: 'No student list yet', cdNoMatch: 'No match', cdLoadErr: 'Could not load the data',
+    cdId: 'Student ID', cdNameEn: 'Name (EN)', cdNameKm: 'Name (KM)', cdGroup: 'Group', cdGrade: 'Grade', cdHasCol: 'Has card',
+    cdPrinted: 'Printed on', cdReceived: 'Received on', cdNote: 'Note', cdStatus: 'Status', cdSaving: 'Saving…', cdSaved: 'Saved ✓', cdFail: 'Failed',
     search: 'Search teacher or subject...',
     sortName: 'Sort by name', sortSub: 'Sort by subject', sortStatus: 'Sort by status', sortDays: 'Sort by days',
     no: '#', nameEn: 'Name (EN)', nameKm: 'Name (Khmer)', subject: 'Subject', classes: 'Classes',
@@ -116,7 +126,8 @@ const state = {
   theme: localStorage.getItem('theme') || 'light',
   filter: 'all', view: 'table', search: '', sort: 'name',
   teachers: [], settings: {}, editId: null, role: 'admin',
-  hr: { rows: [], sel: null, error: false, duty: {} }
+  hr: { rows: [], sel: null, error: false, duty: {} },
+  cd: { loaded: false, loading: false, error: '', admin: false, year: '', years: [], students: [], cards: new Map(), q: '', grade: '', card: 'all' }
 };
 
 const t = k => (STR[state.lang][k] ?? k);
@@ -220,6 +231,19 @@ function render() {
   $('hrBar').style.display = isHr ? 'flex' : 'none';
   $('search').placeholder = isHr ? t('hrSearch') : t('search');
 
+  // The student-cards view has its own search and filters, so hide the teacher tracker controls.
+  const isCards = state.view === 'cards';
+  if (isCards) {
+    $('stats').style.display = 'none';
+    $('filterBar').style.display = 'none';
+    $('sort').style.display = 'none';
+    $('search').style.display = 'none';
+    $('hrBar').style.display = 'none';
+    renderCards();
+    return;
+  }
+  $('search').style.display = '';
+
   let html;
   if (isHr) html = renderHomeroom();
   else if (state.view === 'table') html = renderTable(visibleRows(rows));
@@ -227,6 +251,184 @@ function render() {
   else html = renderCharts(rows);
   $('content').innerHTML = html;
 }
+
+// ---- Student cards view (reads the yearly student list; admin edits card status) ----
+const cdFetchAll = async build => {
+  let out = [], from = 0;
+  for (;;) {
+    const { data, error } = await build().range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data);
+    if (data.length < 1000) break;
+    from += 1000;
+  }
+  return out;
+};
+
+async function loadCards() {
+  const cd = state.cd;
+  cd.loading = true; cd.error = '';
+  try {
+    const { data: sess } = await sb.auth.getSession();
+    cd.admin = state.role === 'admin' && !!(sess && sess.session);
+    if (!cd.year || !cd.years.length) {
+      const yrs = await cdFetchAll(() => sb.from('students_yearly').select('academic_year').order('academic_year'));
+      cd.years = [...new Set(yrs.map(r => r.academic_year))].sort().reverse();
+      if (!cd.years.includes(cd.year)) cd.year = cd.years[0] || '';
+    }
+    await loadCardYear();
+  } catch (err) {
+    cd.error = err.message || t('cdLoadErr');
+  }
+  cd.loading = false; cd.loaded = true;
+  // The table layout depends on whether admin is signed in, so rebuild it once the check is done.
+  const bar = document.getElementById('cdBar');
+  if (bar) bar.remove();
+  renderCards();
+}
+
+async function loadCardYear() {
+  const cd = state.cd;
+  cd.students = []; cd.cards = new Map();
+  if (!cd.year) return;
+  cd.students = (await cdFetchAll(() => sb.from('students_yearly').select('*').eq('academic_year', cd.year).order('student_id')))
+    .sort((a, b) => String(a.grade || '').localeCompare(String(b.grade || ''), undefined, { numeric: true }) || String(a.name_en || '').localeCompare(String(b.name_en || '')));
+  if (cd.admin) {
+    const cards = await cdFetchAll(() => sb.from('id_cards').select('*').eq('academic_year', cd.year).order('student_id'));
+    cards.forEach(c => cd.cards.set(c.student_id, c));
+  }
+  const grades = [...new Set(cd.students.map(s => s.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  if (cd.grade && !grades.includes(cd.grade)) cd.grade = '';
+}
+
+function fillCdControls(grades) {
+  const cd = state.cd;
+  const grade = grades || [...new Set(cd.students.map(s => s.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  $('cdYear').innerHTML = cd.years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
+  $('cdYear').value = cd.year;
+  $('cdGrade').innerHTML = `<option value="">${t('cdAllGrades')}</option>` + grade.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  $('cdGrade').value = cd.grade;
+  if (cd.admin) {
+    $('cdCard').innerHTML = `<option value="all">${t('cdAll')}</option><option value="has">${t('cdHasOpt')}</option><option value="no">${t('cdNoOpt')}</option>`;
+    $('cdCard').value = cd.card;
+  }
+}
+
+function cdFiltered() {
+  const cd = state.cd, q = cd.q.trim().toLowerCase();
+  return cd.students.filter(s => {
+    if (cd.grade && s.grade !== cd.grade) return false;
+    if (q && ![s.student_id, s.name_en, s.name_km].some(v => String(v || '').toLowerCase().includes(q))) return false;
+    if (cd.admin && cd.card !== 'all') {
+      const has = !!(cd.cards.get(s.student_id) || {}).has_card;
+      if (cd.card === 'has' && !has) return false;
+      if (cd.card === 'no' && has) return false;
+    }
+    return true;
+  });
+}
+
+function cardsShell() {
+  const cd = state.cd;
+  const admin = cd.admin;
+  return `<div class="toolbar" id="cdBar" style="margin-top:0">
+      <select id="cdYear" aria-label="${t('cdYear')}"></select>
+      <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
+      <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
+      ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
+      <span class="cd-stat" id="cdStat"></span>
+    </div>
+    <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
+    <div class="table-wrap tbl-scroll"><table class="cd-tbl"><thead><tr>
+      <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
+      ${admin ? `<th>${t('cdHasCol')}</th><th>${t('cdPrinted')}</th><th>${t('cdReceived')}</th><th>${t('cdNote')}</th><th>${t('cdStatus')}</th>` : ''}
+    </tr></thead><tbody id="cdRows"></tbody></table></div>`;
+}
+
+function renderCardStat() {
+  const cd = state.cd;
+  const total = cd.students.length;
+  const has = cd.students.filter(s => (cd.cards.get(s.student_id) || {}).has_card).length;
+  const stat = $('cdStat');
+  if (stat) stat.textContent = cd.admin ? `${t('cdTotal')}: ${total} · ${t('cdHas')}: ${has} · ${t('cdNo')}: ${total - has}` : `${t('cdTotal')}: ${total}`;
+}
+
+function renderCardRows() {
+  const cd = state.cd;
+  renderCardStat();
+  const cols = cd.admin ? 11 : 6;
+  const body = $('cdRows');
+  if (!body) return;
+  if (cd.error) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${esc(cd.error)}</td></tr>`; return; }
+  if (!cd.year) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${t('cdNoData')}</td></tr>`; return; }
+  const list = cdFiltered();
+  if (!list.length) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${t('cdNoMatch')}</td></tr>`; return; }
+  body.innerHTML = list.map((s, i) => {
+    const c = cd.cards.get(s.student_id) || {};
+    const admin = cd.admin ? `
+      <td><input type="checkbox" data-cd="has" ${c.has_card ? 'checked' : ''}></td>
+      <td><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"></td>
+      <td><input type="date" data-cd="received" value="${esc(c.received_on || '')}"></td>
+      <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"></td>
+      <td class="cd-save" data-cd-save></td>` : '';
+    return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td>${esc(s.name_en)}</td><td>${esc(s.name_km)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${admin}</tr>`;
+  }).join('');
+}
+
+function renderCards() {
+  const cd = state.cd;
+  if (!cd.loaded && !cd.loading) { loadCards(); }
+  if (!document.getElementById('cdBar')) {
+    $('content').innerHTML = cardsShell();
+    fillCdControls();
+  }
+  if (!cd.loaded) { $('cdRows').innerHTML = `<tr><td colspan="11" class="empty">…</td></tr>`; return; }
+  renderCardRows();
+}
+
+// One delegated listener for the cards view: the table is rebuilt on each change.
+async function saveCard(tr) {
+  const cd = state.cd;
+  const get = k => tr.querySelector(`[data-cd="${k}"]`);
+  const sid = tr.dataset.sid;
+  const row = {
+    academic_year: cd.year, student_id: sid,
+    has_card: get('has').checked,
+    printed_on: get('printed').value || null,
+    received_on: get('received').value || null,
+    note: get('note').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  const st = tr.querySelector('[data-cd-save]');
+  st.textContent = t('cdSaving'); st.className = 'cd-save';
+  const { error } = await sb.from('id_cards').upsert(row, { onConflict: 'academic_year,student_id' });
+  if (error) { st.textContent = t('cdFail'); st.className = 'cd-save err'; return; }
+  cd.cards.set(sid, row);
+  st.textContent = t('cdSaved'); st.className = 'cd-save ok';
+  // Keep the "saved" text on screen; only the counts and a status filter need a refresh.
+  renderCardStat();
+  if (cd.card !== 'all') renderCardRows();
+}
+
+$('content').addEventListener('input', e => {
+  if (state.view === 'cards' && e.target.id === 'cdQ') { state.cd.q = e.target.value; renderCardRows(); }
+});
+$('content').addEventListener('change', async e => {
+  if (state.view !== 'cards') return;
+  const cd = state.cd, id = e.target.id;
+  if (id === 'cdYear') {
+    cd.year = e.target.value; cd.grade = '';
+    try { await loadCardYear(); } catch (err) { cd.error = err.message || t('cdLoadErr'); }
+    fillCdControls(); renderCardRows(); return;
+  }
+  if (id === 'cdGrade') { cd.grade = e.target.value; renderCardRows(); return; }
+  if (id === 'cdCard') { cd.card = e.target.value; renderCardRows(); return; }
+  if (e.target.dataset.cd) {
+    if (!cd.admin) { toast(t('cdNoSession')); return; }
+    const tr = e.target.closest('tr[data-sid]');
+    if (tr) saveCard(tr);
+  }
+});
 
 function renderTable(rows) {
   if (!rows.length) return `<div class="empty">${t('empty')}</div>`;
@@ -1115,10 +1317,14 @@ $('gateEye').addEventListener('click', () => {
 
 $('gateForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const hash = await sha256($('gatePass').value);
+  const pw = $('gatePass').value;
+  const hash = await sha256(pw);
   if (hash === HASHES.admin) {
     sessionStorage.setItem(AUTH_KEY, 'admin');
     setRole('admin');
+    // Admin also signs in to Supabase with the same password, so card edits pass the database rules.
+    try { await sb.auth.signInWithPassword({ email: 'admin@wis.local', password: pw }); } catch (err) { /* card editing stays off */ }
+    state.cd = { ...state.cd, loaded: false, loading: false, years: [], year: '', cards: new Map(), students: [] };
     $('gate').style.display = 'none';
     startApp();
   } else {
@@ -1129,8 +1335,9 @@ $('gateForm').addEventListener('submit', async e => {
 });
 
 // Back to the sign-in screen (admin or view only) from any mode.
-$('signOutBtn').addEventListener('click', () => {
+$('signOutBtn').addEventListener('click', async () => {
   sessionStorage.removeItem(AUTH_KEY);
+  try { await sb.auth.signOut(); } catch (err) { /* already signed out */ }
   location.reload();
 });
 
