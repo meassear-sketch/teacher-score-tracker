@@ -320,9 +320,6 @@ function fillCdControls(grades) {
   $('cdYear').value = cd.year;
   $('cdGrade').innerHTML = `<option value="">${t('cdAllGrades')}</option>` + grade.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
   $('cdGrade').value = cd.grade;
-  const sexes = cdSexValues();
-  $('cdSex').innerHTML = `<option value="">${t('cdAllSex')}</option>` + sexes.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
-  $('cdSex').value = cd.sex;
   if (cd.admin) {
     $('cdCard').innerHTML = `<option value="all">${t('cdAll')}</option><option value="has">${t('cdHasOpt')}</option><option value="no">${t('cdNoOpt')}</option>`;
     $('cdCard').value = cd.card;
@@ -351,7 +348,6 @@ function cardsShell() {
       <select id="cdYear" aria-label="${t('cdYear')}"></select>
       <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
-      <select id="cdSex" aria-label="${t('cdSex')}"></select>
       ${admin ? '<select id="cdCard" aria-label="' + t('cdStatus') + '"></select>' : ''}
       ${admin ? '<button class="btn ghost sm" type="button" id="cdImp">' + t('cdImport') + '</button>' : ''}
       <span class="cd-stat" id="cdStat"></span>
@@ -536,7 +532,6 @@ $('content').addEventListener('change', async e => {
     fillCdControls(); renderCardRows(); return;
   }
   if (id === 'cdGrade') { cd.grade = e.target.value; renderCardRows(); return; }
-  if (id === 'cdSex') { cd.sex = e.target.value; renderCardRows(); return; }
   if (id === 'cdCard') { cd.card = e.target.value; renderCardRows(); return; }
   if (e.target.dataset.cd) {
     if (!cd.admin) { toast(t('cdNoSession')); return; }
