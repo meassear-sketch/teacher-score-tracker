@@ -19,7 +19,7 @@ const STR = {
     cdImpDup: 'លេខសិស្សស្ទួន: {id}', cdImpBusy: 'កំពុងនាំចូល…', cdImpDone: 'បាននាំចូលសិស្ស {n} នាក់', cdImpNeedYear: 'សូមបញ្ចូលឆ្នាំសិក្សា',
     cdImpReplace: 'ឆ្នាំនេះមានបញ្ជីរួចហើយ។ នាំចូលថ្មីនឹងជំនួសបញ្ជីចាស់ (កាតដែលបានកត់ត្រាទុកនៅដដែល)។ បន្តឬទេ?', cdImpNoAdmin: 'សូមចូល admin ម្តងទៀតដើម្បីនាំចូល',
     cdYear: 'ឆ្នាំសិក្សា', cdSearch: 'ស្វែងរកឈ្មោះ ឬលេខសិស្ស', cdAllGrades: 'ថ្នាក់ទាំងអស់', cdAll: 'ទាំងអស់', cdHasOpt: 'មានកាត', cdNoOpt: 'មិនទាន់មានកាត',
-    cdTotal: 'សិស្សសរុប', cdHas: 'មានកាត', cdNo: 'មិនទាន់មានកាត', cdViewNote: 'មើលតែ · ស្ថានភាពកាតមើលបានតែ admin', cdAdminNote: 'admin អាចកែស្ថានភាពកាតនៅទីនេះ',
+    cdTotal: 'សិស្សសរុប', cdHas: 'មានកាត', cdNo: 'មិនទាន់មានកាត', cdViewNote: 'មើលតែ · មិនអាចកែបាន', cdAdminNote: 'admin អាចកែស្ថានភាពកាតនៅទីនេះ',
     cdNoSession: 'សូមចូល admin ម្តងទៀតដើម្បីកែស្ថានភាពកាត', cdNoData: 'មិនទាន់មានបញ្ជីសិស្ស', cdNoMatch: 'រកមិនឃើញ', cdLoadErr: 'មិនអាចទាញទិន្នន័យបាន',
     cdId: 'លេខសិស្ស', cdNameEn: 'ឈ្មោះ (EN)', cdNameKm: 'ឈ្មោះ (KM)', cdGroup: 'ក្រុម', cdGrade: 'ថ្នាក់', cdHasCol: 'មានកាត',
     cdPrinted: 'ថ្ងៃបោះពុម្ព', cdReceived: 'ថ្ងៃទទួល', cdNote: 'កំណត់សម្គាល់', cdStatus: 'ស្ថានភាព', cdSaving: 'កំពុងរក្សា…', cdSaved: 'បានរក្សា ✓', cdFail: 'បរាជ័យ',
@@ -80,7 +80,7 @@ const STR = {
     cdImpDup: 'Duplicate student ID: {id}', cdImpBusy: 'Importing…', cdImpDone: 'Imported {n} students', cdImpNeedYear: 'Please enter the school year',
     cdImpReplace: 'This year already has a list. Importing replaces that list (card records are kept). Continue?', cdImpNoAdmin: 'Please sign in as admin again to import',
     cdYear: 'School year', cdSearch: 'Search name or student ID', cdAllGrades: 'All grades', cdAll: 'All', cdHasOpt: 'Has card', cdNoOpt: 'No card yet',
-    cdTotal: 'Total students', cdHas: 'Has card', cdNo: 'No card yet', cdViewNote: 'View only · card status is visible to admin only', cdAdminNote: 'Admin can change card status here',
+    cdTotal: 'Total students', cdHas: 'Has card', cdNo: 'No card yet', cdViewNote: 'View only · cannot be edited', cdAdminNote: 'Admin can change card status here',
     cdNoSession: 'Please sign in as admin again to change card status', cdNoData: 'No student list yet', cdNoMatch: 'No match', cdLoadErr: 'Could not load the data',
     cdId: 'Student ID', cdNameEn: 'Name (EN)', cdNameKm: 'Name (KM)', cdGroup: 'Group', cdGrade: 'Grade', cdHasCol: 'Has card',
     cdPrinted: 'Printed on', cdReceived: 'Received on', cdNote: 'Note', cdStatus: 'Status', cdSaving: 'Saving…', cdSaved: 'Saved ✓', cdFail: 'Failed',
@@ -298,10 +298,8 @@ async function loadCardYear() {
   if (!cd.year) return;
   cd.students = (await cdFetchAll(() => sb.from('students_yearly').select('*').eq('academic_year', cd.year).order('student_id')))
     .sort((a, b) => String(a.grade || '').localeCompare(String(b.grade || ''), undefined, { numeric: true }) || String(a.name_en || '').localeCompare(String(b.name_en || '')));
-  if (cd.admin) {
-    const cards = await cdFetchAll(() => sb.from('id_cards').select('*').eq('academic_year', cd.year).order('student_id'));
-    cards.forEach(c => cd.cards.set(c.student_id, c));
-  }
+  const cards = await cdFetchAll(() => sb.from('id_cards').select('*').eq('academic_year', cd.year).order('student_id'));
+  cards.forEach(c => cd.cards.set(c.student_id, c));
   const grades = [...new Set(cd.students.map(s => s.grade).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (cd.grade && !grades.includes(cd.grade)) cd.grade = '';
   if (cd.sex && !cdSexValues().includes(cd.sex)) cd.sex = '';
@@ -357,7 +355,7 @@ function cardsShell() {
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
     <div class="table-wrap tbl-scroll"><table class="cd-tbl"><thead><tr>
       <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdSex')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
-      ${admin ? `<th><input type="checkbox" id="cdAll" title="${t('cdAllTip')}" aria-label="${t('cdAllTip')}"> ${t('cdHasCol')}</th><th>${t('cdStatus')}</th><th>${t('cdNote')}</th>` : ''}
+      <th>${admin ? `<input type="checkbox" id="cdAll" title="${t('cdAllTip')}" aria-label="${t('cdAllTip')}"> ` : ''}${t('cdHasCol')}</th><th>${t('cdStatus')}</th><th>${t('cdNote')}</th>
     </tr></thead><tbody id="cdRows"></tbody></table></div>`;
 }
 
@@ -366,13 +364,13 @@ function renderCardStat() {
   const total = cd.students.length;
   const has = cd.students.filter(s => (cd.cards.get(s.student_id) || {}).has_card).length;
   const stat = $('cdStat');
-  if (stat) stat.textContent = cd.admin ? `${t('cdTotal')}: ${total} · ${t('cdHas')}: ${has} · ${t('cdNo')}: ${total - has}` : `${t('cdTotal')}: ${total}`;
+  if (stat) stat.textContent = `${t('cdTotal')}: ${total} · ${t('cdHas')}: ${has} · ${t('cdNo')}: ${total - has}`;
 }
 
 function renderCardRows() {
   const cd = state.cd;
   renderCardStat();
-  const cols = cd.admin ? 10 : 7;
+  const cols = 10;
   const body = $('cdRows');
   if (!body) return;
   if (cd.error) { body.innerHTML = `<tr><td colspan="${cols}" class="empty">${esc(cd.error)}</td></tr>`; return; }
@@ -385,12 +383,14 @@ function renderCardRows() {
   body.innerHTML = list.map((s, i) => {
     const c = cd.cards.get(s.student_id) || {};
     // Admin: students without a card get their names highlighted in red.
-    const red = cd.admin && !c.has_card ? ' class="cd-red"' : '';
-    const admin = cd.admin ? `
-      <td><input type="checkbox" data-cd="has" ${c.has_card ? 'checked' : ''}></td>
-      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"><div class="cd-save" data-cd-save></div></td>
-      <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"></td>` : '';
-    return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td${red}>${esc(s.name_en)}</td><td${red}>${esc(s.name_km)}</td><td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${admin}</tr>`;
+    const red = !c.has_card ? ' class="cd-red"' : '';
+    // Viewers see the same columns, but the inputs are disabled.
+    const ro = cd.admin ? '' : ' disabled';
+    const cells = `
+      <td><input type="checkbox" data-cd="has" ${c.has_card ? 'checked' : ''}${ro}></td>
+      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"${ro}><div class="cd-save" data-cd-save></div></td>
+      <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"${ro}></td>`;
+    return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td${red}>${esc(s.name_en)}</td><td${red}>${esc(s.name_km)}</td><td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${cells}</tr>`;
   }).join('');
 }
 
@@ -570,12 +570,10 @@ function exportCdExcel() {
     const c = cd.cards.get(s.student_id) || {};
     const r = { 'No.': i + 1, 'Student ID': s.student_id, 'Student Name English': s.name_en, 'Student Name Khmer': s.name_km,
       'Gender English': s.sex, 'Group': s.stu_group, 'Grade/Class': s.grade };
-    if (cd.admin) {
-      r['Has card'] = c.has_card ? 'Yes' : 'No';
-      r['Status'] = c.has_card ? 'មានកាត' : 'មិនទាន់មានកាត';
-      r['Received on'] = c.received_on || '';
-      r['Note'] = c.note || '';
-    }
+    r['Has card'] = c.has_card ? 'Yes' : 'No';
+    r['Status'] = c.has_card ? 'មានកាត' : 'មិនទាន់មានកាត';
+    r['Received on'] = c.received_on || '';
+    r['Note'] = c.note || '';
     return r;
   });
   const wb = XLSX.utils.book_new();
