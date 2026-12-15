@@ -241,6 +241,7 @@ function render() {
 
   // The student-cards view has its own search and filters, so hide the teacher tracker controls.
   const isCards = state.view === 'cards';
+  $('cdBanner').style.display = isCards ? 'block' : 'none';
   if (isCards) {
     $('stats').style.display = 'none';
     $('filterBar').style.display = 'none';
@@ -346,8 +347,7 @@ function cdFiltered() {
 function cardsShell() {
   const cd = state.cd;
   const admin = cd.admin;
-  return `<img class="cd-banner" src="view-tracker.png" alt="">
-    <div class="toolbar" id="cdBar" style="margin-top:0">
+  return `<div class="toolbar" id="cdBar" style="margin-top:0">
       <select id="cdYear" aria-label="${t('cdYear')}"></select>
       <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
