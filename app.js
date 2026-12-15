@@ -346,7 +346,8 @@ function cdFiltered() {
 function cardsShell() {
   const cd = state.cd;
   const admin = cd.admin;
-  return `<div class="toolbar" id="cdBar" style="margin-top:0">
+  return `<img class="cd-banner" src="view-tracker.png" alt="">
+    <div class="toolbar" id="cdBar" style="margin-top:0">
       <select id="cdYear" aria-label="${t('cdYear')}"></select>
       <input type="search" id="cdQ" placeholder="${t('cdSearch')}" value="${esc(cd.q)}" style="flex:1;min-width:200px">
       <select id="cdGrade" aria-label="${t('cdAllGrades')}"></select>
