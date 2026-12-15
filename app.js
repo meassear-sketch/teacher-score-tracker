@@ -607,6 +607,8 @@ async function saveCard(tr) {
   const { error } = await sb.from('id_cards').upsert(row, { onConflict: 'academic_year,student_id' });
   if (error) { st.textContent = t('cdFail'); st.className = 'cd-save err'; return; }
   cd.cards.set(sid, row);
+  // Names are highlighted only while the student has no card.
+  tr.querySelectorAll('td:nth-child(3), td:nth-child(4)').forEach(td => td.classList.toggle('cd-red', !row.has_card));
   st.textContent = t('cdSaved'); st.className = 'cd-save ok';
   // Keep the "saved" text on screen; only the counts and a status filter need a refresh.
   renderCardStat();
