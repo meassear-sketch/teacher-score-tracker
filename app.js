@@ -609,8 +609,9 @@ async function saveCard(tr) {
   cd.cards.set(sid, row);
   // Names are highlighted only while the student has no card.
   tr.querySelectorAll('td:nth-child(3), td:nth-child(4)').forEach(td => td.classList.toggle('cd-red', !row.has_card));
-  // Success is silent: the change itself shows it. Only failures are shown.
-  st.textContent = ''; st.className = 'cd-save';
+  // A tick shows "saved" in the status cell; unticking shows nothing.
+  if (row.has_card) { st.textContent = t('cdSaved'); st.className = 'cd-save ok'; }
+  else { st.textContent = ''; st.className = 'cd-save'; }
   // Keep the "saved" text on screen; only the counts and a status filter need a refresh.
   renderCardStat();
   if (cd.card !== 'all') renderCardRows();
