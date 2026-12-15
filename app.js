@@ -133,7 +133,7 @@ const state = {
   filter: 'all', view: 'table', search: '', sort: 'name',
   teachers: [], settings: {}, editId: null, role: 'admin',
   hr: { rows: [], sel: null, error: false, duty: {} },
-  cd: { loaded: false, loading: false, error: '', admin: false, year: '', years: [], students: [], cards: new Map(), saved: new Set(), q: '', grade: '', sex: '', card: 'all' }
+  cd: { loaded: false, loading: false, error: '', admin: false, year: '', years: [], students: [], cards: new Map(), q: '', grade: '', sex: '', card: 'all' }
 };
 
 const t = k => (STR[state.lang][k] ?? k);
@@ -294,7 +294,7 @@ async function loadCards() {
 
 async function loadCardYear() {
   const cd = state.cd;
-  cd.students = []; cd.cards = new Map(); cd.saved = new Set();
+  cd.students = []; cd.cards = new Map();
   if (!cd.year) return;
   cd.students = (await cdFetchAll(() => sb.from('students_yearly').select('*').eq('academic_year', cd.year).order('student_id')))
     .sort((a, b) => String(a.grade || '').localeCompare(String(b.grade || ''), undefined, { numeric: true }) || String(a.name_en || '').localeCompare(String(b.name_en || '')));
@@ -388,7 +388,7 @@ function renderCardRows() {
     const ro = cd.admin ? '' : ' disabled';
     const cells = `
       <td><input type="checkbox" data-cd="has" ${c.has_card ? 'checked' : ''}${ro}></td>
-      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"${ro}><div class="cd-save${cd.saved.has(s.student_id) ? ' ok' : ''}" data-cd-save>${cd.saved.has(s.student_id) ? esc(t('cdSaved')) : ''}</div></td>
+      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"${ro}><div class="cd-save${c.has_card ? ' ok' : ''}" data-cd-save>${c.has_card ? esc(t('cdSaved')) : ''}</div></td>
       <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"${ro}></td>`;
     return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td${red}>${esc(s.name_en)}</td><td${red}>${esc(s.name_km)}</td><td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${cells}</tr>`;
   }).join('');
@@ -595,7 +595,7 @@ async function setCdCards(list, value, clear) {
     const { error } = await sb.from('id_cards').upsert(rows.slice(i, i + 300), { onConflict: 'academic_year,student_id' });
     if (error) { toast(t('cdFail')); renderCardRows(); return; }
   }
-  rows.forEach(r => { cd.cards.set(r.student_id, r); if (value) cd.saved.add(r.student_id); else cd.saved.delete(r.student_id); });
+  rows.forEach(r => cd.cards.set(r.student_id, r));
   renderCardRows();
   toast(`${t('cdSaved')} (${rows.length})`);
 }
@@ -640,8 +640,6 @@ async function saveCard(tr) {
   const { error } = await sb.from('id_cards').upsert(row, { onConflict: 'academic_year,student_id' });
   if (error) { st.textContent = t('cdFail'); st.className = 'cd-save err'; return; }
   cd.cards.set(sid, row);
-  // Remembered so the "saved" text survives re-renders (search, filters) until the year reloads.
-  if (row.has_card) cd.saved.add(sid); else cd.saved.delete(sid);
   // Names are highlighted only while the student has no card.
   tr.querySelectorAll('td:nth-child(3), td:nth-child(4)').forEach(td => td.classList.toggle('cd-red', !row.has_card));
   // A tick shows "saved" in the status cell; unticking shows nothing.
