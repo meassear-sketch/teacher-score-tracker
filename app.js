@@ -357,7 +357,7 @@ function cardsShell() {
     <p class="cd-note">${admin ? t('cdAdminNote') : t('cdViewNote')}</p>
     <div class="table-wrap tbl-scroll"><table class="cd-tbl"><thead><tr>
       <th>#</th><th>${t('cdId')}</th><th>${t('cdNameEn')}</th><th>${t('cdNameKm')}</th><th>${t('cdSex')}</th><th>${t('cdGroup')}</th><th>${t('cdGrade')}</th>
-      ${admin ? `<th><input type="checkbox" id="cdAll" title="${t('cdAllTip')}" aria-label="${t('cdAllTip')}"> ${t('cdHasCol')}</th><th>${t('cdNote')}</th><th>${t('cdStatus')}</th>` : ''}
+      ${admin ? `<th><input type="checkbox" id="cdAll" title="${t('cdAllTip')}" aria-label="${t('cdAllTip')}"> ${t('cdHasCol')}</th><th>${t('cdStatus')}</th><th>${t('cdNote')}</th>` : ''}
     </tr></thead><tbody id="cdRows"></tbody></table></div>`;
 }
 
@@ -388,8 +388,8 @@ function renderCardRows() {
     const red = cd.admin && !c.has_card ? ' class="cd-red"' : '';
     const admin = cd.admin ? `
       <td><input type="checkbox" data-cd="has" ${c.has_card ? 'checked' : ''}></td>
-      <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"></td>
-      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"><div class="cd-save" data-cd-save></div></td>` : '';
+      <td class="cd-status"><input type="date" data-cd="printed" value="${esc(c.printed_on || '')}"><div class="cd-save" data-cd-save></div></td>
+      <td><input type="text" data-cd="note" value="${esc(c.note || '')}" style="width:160px"></td>` : '';
     return `<tr data-sid="${esc(s.student_id)}"><td>${i + 1}</td><td>${esc(s.student_id)}</td><td${red}>${esc(s.name_en)}</td><td${red}>${esc(s.name_km)}</td><td>${esc(s.sex)}</td><td>${esc(s.stu_group)}</td><td>${esc(s.grade)}</td>${admin}</tr>`;
   }).join('');
 }
@@ -609,7 +609,8 @@ async function saveCard(tr) {
   cd.cards.set(sid, row);
   // Names are highlighted only while the student has no card.
   tr.querySelectorAll('td:nth-child(3), td:nth-child(4)').forEach(td => td.classList.toggle('cd-red', !row.has_card));
-  st.textContent = t('cdSaved'); st.className = 'cd-save ok';
+  // Success is silent: the change itself shows it. Only failures are shown.
+  st.textContent = ''; st.className = 'cd-save';
   // Keep the "saved" text on screen; only the counts and a status filter need a refresh.
   renderCardStat();
   if (cd.card !== 'all') renderCardRows();
