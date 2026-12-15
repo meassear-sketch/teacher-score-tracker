@@ -241,7 +241,6 @@ function render() {
 
   // The student-cards view has its own search and filters, so hide the teacher tracker controls.
   const isCards = state.view === 'cards';
-  $('cdBanner').style.display = isCards ? 'block' : 'none';
   if (isCards) {
     $('stats').style.display = 'none';
     $('filterBar').style.display = 'none';
