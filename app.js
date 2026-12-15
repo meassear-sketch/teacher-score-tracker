@@ -4,9 +4,8 @@ const $ = id => document.getElementById(id);
 
 const STR = {
   km: {
-    title: 'ប្រព័ន្ធតាមដានការប្រគល់ពិន្ទុរបស់គ្រូ',
+    title: 'ប្រពន្ធ័គ្រប់គ្រងកាតសិស្សតាមឆ្នាំសិក្សា',
     titleHr: 'ប្រព័ន្ធតាមដានគ្រូបន្ទុក',
-    subtitle: 'គ្រប់គ្រងឈ្មោះគ្រូ កាលបរិច្ឆេទប្រគល់ពិន្ទុ និងគណនាថ្ងៃយឺតដោយស្វ័យប្រវត្តិ',
     refresh: 'ធ្វើបច្ចុប្បន្នភាព', export: 'ទាញយក Excel', langBtn: 'English',
     dueLabel: 'ថ្ងៃកំណត់ប្រគល់ពិន្ទុ (រួម)', calcLabel: 'ថ្ងៃគោលគណនា (ថ្ងៃនេះ)',
     applyAll: 'ដាក់គ្រប់គ្នា', importBtn: 'បញ្ចូល File Excel', addBtn: 'បន្ថែមឈ្មោះគ្រូ',
@@ -66,9 +65,8 @@ const STR = {
     chartTitle: 'សមាមាត្រតាមមុខវិជ្ជា', lgOn: 'រួច', lgLate: 'យឺត', lgNot: 'មិនទាន់'
   },
   en: {
-    title: 'Teacher Score Submission Tracker',
+    title: 'Student Card Management by Academic Year',
     titleHr: 'Homeroom Teacher Tracker',
-    subtitle: 'Manage teacher names, submission dates and late days automatically',
     refresh: 'Refresh', export: 'Export Excel', langBtn: 'ភាសាខ្មែរ',
     dueLabel: 'Submission deadline (all)', calcLabel: 'Calculation date (today)',
     applyAll: 'Apply to all', importBtn: 'Import Excel', addBtn: 'Add teacher',
@@ -201,10 +199,9 @@ function applyStatic() {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', t(el.dataset.i18nTitle)); });
   document.querySelectorAll('[data-gate-lang]').forEach(b => b.classList.toggle('on', b.dataset.gateLang === state.lang));
-  // Homeroom view: shorter title and no subtitle line.
+  // Homeroom view: shorter title.
   const hrView = state.view === 'homeroom';
   document.querySelector('header h1').textContent = hrView ? t('titleHr') : t('title');
-  document.querySelector('header p').style.display = hrView ? 'none' : '';
   $('langBtn').textContent = t('langBtn');
   $('search').placeholder = t('search');
   document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('on', b.dataset.filter === state.filter));
