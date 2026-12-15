@@ -374,6 +374,23 @@ table.hr-duty thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;box-sh
   </div>
 </dialog>
 
+<dialog id="cdaDlg" class="cd-dlg">
+  <div class="cd-dlg-body">
+    <h3 data-i18n="cdaTitle"></h3>
+    <div><label for="cdaId" data-i18n="cdId"></label><input type="text" id="cdaId"></div>
+    <div><label for="cdaEn" data-i18n="cdNameEn"></label><input type="text" id="cdaEn"></div>
+    <div><label for="cdaKm" data-i18n="cdNameKm"></label><input type="text" id="cdaKm"></div>
+    <div><label for="cdaSex" data-i18n="cdSex"></label><input type="text" id="cdaSex" placeholder="Male / Female"></div>
+    <div><label for="cdaGroup" data-i18n="cdGroup"></label><input type="text" id="cdaGroup"></div>
+    <div><label for="cdaGrade" data-i18n="cdGrade"></label><input type="text" id="cdaGrade"></div>
+    <div class="cd-dlg-msg" id="cdaMsg"></div>
+    <div class="cd-dlg-acts">
+      <button class="btn ghost sm" type="button" id="cdaCancel" data-i18n="cdImpCancel"></button>
+      <button class="btn primary sm" type="button" id="cdaSave" data-i18n="cdaSaveBtn"></button>
+    </div>
+  </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="config.js"></script>
