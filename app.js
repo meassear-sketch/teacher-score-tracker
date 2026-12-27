@@ -914,16 +914,63 @@ function renderQuarters() {
   });
 }
 
-// Sets the due date for all teachers (clears each teacher's own date first).
+// Each quarter's submission dates and remarks are kept in quarter_submissions, so switching quarter never loses them.
+function quarterOf(date, quarters) {
+  const q = quarters || state.settings.quarters || {};
+  return [1, 2, 3, 4].find(n => q[n] && q[n] === date) || null;
+}
+
+// Saves the submissions shown now as the record of quarter n.
+async function archiveQuarter(n) {
+  const now = new Date().toISOString();
+  const rows = state.teachers.filter(x => x.submitted_date || x.remark).map(x => ({
+    quarter: n, teacher_id: x.id, submitted_date: x.submitted_date || null, remark: x.remark || null, updated_at: now
+  }));
+  const { error: delErr } = await sb.from('quarter_submissions').delete().eq('quarter', n);
+  if (delErr) throw delErr;
+  for (let i = 0; i < rows.length; i += 300) {
+    const { error } = await sb.from('quarter_submissions').insert(rows.slice(i, i + 300));
+    if (error) throw error;
+  }
+}
+
+// Shows quarter n's saved submissions on the teachers. With no quarter (or nothing saved) they are blank.
+async function restoreQuarter(n) {
+  let saved = [];
+  if (n) {
+    const { data, error } = await sb.from('quarter_submissions').select('teacher_id, submitted_date, remark').eq('quarter', n);
+    if (error) throw error;
+    saved = data || [];
+  }
+  const byId = new Map(saved.map(r => [r.teacher_id, r]));
+  const now = new Date().toISOString();
+  const rows = state.teachers.map(x => {
+    const r = byId.get(x.id) || {};
+    return { id: x.id, name_en: x.name_en, submitted_date: r.submitted_date || null, remark: r.remark || null, due_date: null, updated_at: now };
+  });
+  for (let i = 0; i < rows.length; i += 300) {
+    const { error } = await sb.from('teachers').upsert(rows.slice(i, i + 300), { onConflict: 'id' });
+    if (error) throw error;
+  }
+}
+
+// Sets the applied quarter date for all teachers. Switching quarter saves the one being left and shows the one being entered.
+// Re-picking the same quarter only clears the teachers' due dates.
 // quarters: optional new quarter map to save with it.
 async function applyDueDate(due, quarters) {
   if (guardWrite()) return;
-  // Switching to another quarter starts its submission dates blank, so the admin fills them in.
-  // Re-picking the same quarter keeps the submission dates.
-  const switching = due !== state.settings.due_date;
-  const patch = switching ? { due_date: null, submitted_date: null } : { due_date: null };
-  const { error } = await sb.from('teachers').update(patch).not('id', 'is', null);
-  if (error) return fail(error);
+  const oldDue = state.settings.due_date || null;
+  try {
+    if (due !== oldDue) {
+      const from = quarterOf(oldDue);
+      const to = quarterOf(due, quarters);
+      if (from) await archiveQuarter(from);
+      await restoreQuarter(to);
+    } else {
+      const { error } = await sb.from('teachers').update({ due_date: null }).not('id', 'is', null);
+      if (error) throw error;
+    }
+  } catch (err) { return fail(err); }
   await saveSetting(quarters ? { due_date: due, quarters } : { due_date: due });
   // Reload so the list shows the new date, not the teachers' old dates still held in memory.
   await loadAll();
