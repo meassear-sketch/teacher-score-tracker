@@ -812,6 +812,7 @@ async function saveSetting(patch) {
   if (error) return fail(error);
   Object.assign(state.settings, patch);
   toast(t('saved'));
+  renderQuarters();
   render();
 }
 
@@ -899,11 +900,17 @@ $('hrFile').addEventListener('change', async e => {
 // Quarter dates (set by admin) are stored in app_settings.quarters, so every user sees the same ones.
 function renderQuarters() {
   const q = state.settings.quarters || {};
+  const due = state.settings.due_date || '';
   [1, 2, 3, 4].forEach(n => {
     const input = $('qDate' + n);
     input.value = q[n] || '';
     input.disabled = state.role === 'viewer';
-    document.querySelector(`[data-q="${n}"]`).disabled = state.role === 'viewer';
+    const label = document.querySelector(`[data-q="${n}"]`);
+    label.disabled = state.role === 'viewer';
+    // The quarter whose date is the one applied to the teachers is highlighted.
+    const on = !!q[n] && q[n] === due;
+    label.classList.toggle('on', on);
+    label.parentElement.classList.toggle('on', on);
   });
 }
 
@@ -914,6 +921,8 @@ async function applyDueDate(due, quarters) {
   const { error } = await sb.from('teachers').update({ due_date: null }).not('id', 'is', null);
   if (error) return fail(error);
   await saveSetting(quarters ? { due_date: due, quarters } : { due_date: due });
+  // Reload so the list shows the new date, not the teachers' old dates still held in memory.
+  await loadAll();
 }
 
 [1, 2, 3, 4].forEach(n => {
