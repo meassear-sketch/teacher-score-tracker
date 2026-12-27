@@ -918,7 +918,11 @@ function renderQuarters() {
 // quarters: optional new quarter map to save with it.
 async function applyDueDate(due, quarters) {
   if (guardWrite()) return;
-  const { error } = await sb.from('teachers').update({ due_date: null }).not('id', 'is', null);
+  // Switching to another quarter starts its submission dates blank, so the admin fills them in.
+  // Re-picking the same quarter keeps the submission dates.
+  const switching = due !== state.settings.due_date;
+  const patch = switching ? { due_date: null, submitted_date: null } : { due_date: null };
+  const { error } = await sb.from('teachers').update(patch).not('id', 'is', null);
   if (error) return fail(error);
   await saveSetting(quarters ? { due_date: due, quarters } : { due_date: due });
   // Reload so the list shows the new date, not the teachers' old dates still held in memory.
